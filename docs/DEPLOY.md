@@ -71,7 +71,7 @@ username and password, then add staff under Employees and set up tax, payment ty
 
 Reminders stay off until this is done. Everything else works without it.
 
-1. You need a domain you own (for example `yourstore.com`). Create an account at resend.com and
+1. You need a domain you own (Atarline uses `atarline.com`). Create an account at resend.com and
    **add the domain**. Resend shows DNS records (SPF, DKIM): add them where the domain is registered and
    wait until Resend shows the domain as verified. Without this, reminder emails land in spam.
 2. Resend → **API Keys → Create** (permission: sending access).
@@ -81,15 +81,15 @@ Reminders stay off until this is done. Everything else works without it.
    |---|---|
    | `SMTP_HOST` | `smtp.resend.com` |
    | `SMTP_PASS` | the Resend API key |
-   | `EMAIL_FROM` | `reminders@yourstore.com` (on the verified domain) |
-   | `APP_URL` | the app's address, e.g. `https://tether-XXXX.onrender.com` (used in unsubscribe links) |
+   | `EMAIL_FROM` | `reminders@atarline.com` (on the verified domain) |
+   | `APP_URL` | the app's address: `https://app.atarline.com` once step 5 is done, until then `https://tether-XXXX.onrender.com` (used in unsubscribe links) |
 
    `SMTP_PORT`, `SMTP_SECURE` and `SMTP_USER` are already set by `render.yaml`. Saving restarts the app.
 4. In the app, send a test reminder to your own email from Reminders.
 
 ### 5. Your own address (optional)
 
-Render → `tether` → **Settings → Custom Domains** → add e.g. `app.yourstore.com` and create the DNS
+Render → `tether` → **Settings → Custom Domains** → add `app.atarline.com` and create the DNS
 record it shows. Render adds the HTTPS certificate. Then update `APP_URL`.
 
 ### 6. Error alerts (Sentry)
