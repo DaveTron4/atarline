@@ -28,8 +28,8 @@ const check = (label, cond, detail) => {
   if (!cond) { failures++; console.log('      ', JSON.stringify(detail).slice(0, 600)); }
 };
 
-const emp = call(await login('tetherEmployee', 'tether'));
-const admin = call(await login('tetherAdmin', 'tether'));
+const emp = call(await login('atarlineEmployee', 'atarline'));
+const admin = call(await login('atarlineAdmin', 'atarline'));
 const qf = call(await login('qfAdmin', 'quickfix'));
 const anon = call(null);
 

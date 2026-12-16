@@ -15,7 +15,7 @@ export const PALETTE_PRESETS: Array<Palette & { name: string }> = [
   { name: 'Graphite', primary: '#334155', accent: '#A3E635', alert: '#DC2626' },
 ];
 
-const KEY = 'tether_palette';
+const KEY = 'atarline_palette';
 
 // Applies the store's three colors to the whole app (CSS variables on <html>), keeping text readable.
 // The last palette is remembered in this browser so the login screen and first paint use it too.

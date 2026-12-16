@@ -50,7 +50,7 @@ export class DeviceService {
   }
 
   private authHeaders() {
-    const token = localStorage.getItem('tether_token');
+    const token = localStorage.getItem('atarline_token');
     return token
       ? new HttpHeaders({ Authorization: `Bearer ${token}` })
       : undefined;

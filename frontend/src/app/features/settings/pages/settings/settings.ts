@@ -138,7 +138,7 @@ export class Settings {
       next: (s) => {
         this.savingColors.set(false);
         this.saved.set({ primary: s.brand_primary, accent: s.brand_accent, alert: s.brand_alert });
-        this.notice.set('Saved. Everyone at the store sees the new colors the next time they open Tether.');
+        this.notice.set('Saved. Everyone at the store sees the new colors the next time they open Atarline.');
       },
       error: (err) => {
         this.savingColors.set(false);

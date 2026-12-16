@@ -1,7 +1,7 @@
 // ==========================================
 // npm run store:create — set up a store by hand (no Stripe)
 // ==========================================
-// For pilot or comped stores, like the first store using Tether. Creates the store and its admin login.
+// For pilot or comped stores, like the first store using Atarline. Creates the store and its admin login.
 //
 //   npm run store:create -- --name "Main Street Wireless" --store-id mainstreet \
 //       --admin-username owner --admin-email owner@example.com --exempt

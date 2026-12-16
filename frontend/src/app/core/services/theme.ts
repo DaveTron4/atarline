@@ -1,7 +1,7 @@
 import { Injectable, effect, signal } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
-const KEY = 'tether_theme';
+const KEY = 'atarline_theme';
 
 // Light or dark mode: each person's choice, saved in this browser. "system" follows the computer's setting.
 // Sets data-theme="light|dark" on <html>; the colors live in styles.css.

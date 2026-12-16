@@ -79,7 +79,7 @@ if (fs.existsSync(path.join(FRONTEND_DIST, 'index.html'))) {
   console.log(`🖥️  Serving frontend from ${FRONTEND_DIST}`);
 } else {
   app.get('/', (req, res) => {
-    res.json({ message: 'Tether API Server', health: '/api/health' });
+    res.json({ message: 'Atarline API Server', health: '/api/health' });
   });
 }
 

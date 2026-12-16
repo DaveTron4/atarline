@@ -27,8 +27,8 @@ const cents = (n) => Math.round(Number(n) * 100);
 const delta = (after, before) => (cents(after) - cents(before)) / 100;
 const method = (report, name) => report.by_method.find((m) => m.method === name) ?? { sales: 0, bill_payments: 0, total: 0 };
 
-const emp = call(await login('tetherEmployee', 'tether'));
-const admin = call(await login('tetherAdmin', 'tether'));
+const emp = call(await login('atarlineEmployee', 'atarline'));
+const admin = call(await login('atarlineAdmin', 'atarline'));
 const qf = call(await login('qfAdmin', 'quickfix'));
 
 // --- Starting cash setting

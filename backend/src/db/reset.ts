@@ -29,13 +29,13 @@ const seedTenantsTable = async () => {
     // System tenant for superadmin
     await pool.query(`
         INSERT INTO tenants (store_name, subdomain, contact_email, subscription_status)
-        VALUES ('System', 'system', 'superadmin@tether.com', 'active')
+        VALUES ('System', 'system', 'superadmin@atarline.com', 'active')
     `);
 
-    // Tenant 1: Tether Tech Repair
+    // Tenant 1: Atarline Tech Repair
     await pool.query(`
         INSERT INTO tenants (store_name, subdomain, contact_email, contact_phone, address_line1, address_city, address_state, address_zip, subscription_status, subscription_tier)
-        VALUES ('Tether Tech Repair', 'tether', 'info@tether.com', '404-123-4567', '123 Main St', 'Atlanta', 'GA', '30018', 'active', 'pro')
+        VALUES ('Atarline Tech Repair', 'atarline', 'info@atarline.com', '404-123-4567', '123 Main St', 'Atlanta', 'GA', '30018', 'active', 'pro')
     `);
 
     // Tenant 2: QuickFix Mobile
@@ -45,12 +45,12 @@ const seedTenantsTable = async () => {
     `);
 
     // New stores start with no tax; the test stores use 8%
-    await pool.query(`UPDATE tenants SET tax_rate = 0.08 WHERE subdomain IN ('tether', 'quickfix')`);
+    await pool.query(`UPDATE tenants SET tax_rate = 0.08 WHERE subdomain IN ('atarline', 'quickfix')`);
 
-    console.log("🌱 Tenants seeded (system + tether + quickfix)");
+    console.log("🌱 Tenants seeded (system + atarline + quickfix)");
 };
 
-const getTenantId = async (subdomain: string = 'tether') => {
+const getTenantId = async (subdomain: string = 'atarline') => {
     const res = await pool.query("SELECT id FROM tenants WHERE subdomain = $1 LIMIT 1", [subdomain]);
     return res.rows[0]?.id;
 };
@@ -61,7 +61,7 @@ const getTenantId = async (subdomain: string = 'tether') => {
 
 const seedUsersTable = async () => {
     const systemTenantId = await getTenantId('system');
-    const tetherTenantId = await getTenantId('tether');
+    const atarlineTenantId = await getTenantId('atarline');
     const quickfixTenantId = await getTenantId('quickfix');
     const password = await bcrypt.hash(process.env.ADMIN_PASSWORD as string, 10);
 
@@ -69,19 +69,19 @@ const seedUsersTable = async () => {
     await pool.query(`
         INSERT INTO users (tenant_id, username, password_hash, full_name, email, role)
         VALUES ($1, $2, $3, $4, $5, $6)
-    `, [systemTenantId, 'David', password, 'David Super', 'david@tether.com', 'superadmin']);
+    `, [systemTenantId, 'David', password, 'David Super', 'david@atarline.com', 'superadmin']);
 
-    // Tether: Admin
+    // Atarline: Admin
     await pool.query(`
         INSERT INTO users (tenant_id, username, password_hash, full_name, email, role)
         VALUES ($1, $2, $3, $4, $5, $6)
-    `, [tetherTenantId, 'tetherAdmin', password, 'Tether Admin', 'admin@tether.com', 'admin']);
+    `, [atarlineTenantId, 'atarlineAdmin', password, 'Atarline Admin', 'admin@atarline.com', 'admin']);
 
-    // Tether: Employee
+    // Atarline: Employee
     await pool.query(`
         INSERT INTO users (tenant_id, username, password_hash, full_name, email, role)
         VALUES ($1, $2, $3, $4, $5, $6)
-    `, [tetherTenantId, 'tetherEmployee', password, 'Tether Employee', 'employee@tether.com', 'employee']);
+    `, [atarlineTenantId, 'atarlineEmployee', password, 'Atarline Employee', 'employee@atarline.com', 'employee']);
 
     // QuickFix: Admin
     await pool.query(`
@@ -263,7 +263,7 @@ const seedProductsTable = async () => {
 const seedSalesTables = async () => {
     const tenantId = await getTenantId();
     const userRes = await pool.query(
-        "SELECT id FROM users WHERE username = 'tetherEmployee' LIMIT 1"
+        "SELECT id FROM users WHERE username = 'atarlineEmployee' LIMIT 1"
     );
     const clientRes = await pool.query(
         "SELECT id FROM clients WHERE full_name = 'John Doe' LIMIT 1"

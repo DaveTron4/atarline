@@ -15,7 +15,7 @@ export class ClientService {
   // GET ALL CLIENTS
   // ==========================================================
   getClients() {
-    const token = localStorage.getItem('tether_token');
+    const token = localStorage.getItem('atarline_token');
     const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
     return this.http.get<Client[]>(this.apiUrl, { headers });
   }
@@ -24,7 +24,7 @@ export class ClientService {
   // GET CLIENT BY ID
   // ==========================================================
   getClientById(id: number) {
-    const token = localStorage.getItem('tether_token');
+    const token = localStorage.getItem('atarline_token');
     const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
     return this.http.get<Client>(`${this.apiUrl}/${id}`, { headers });
   }
@@ -33,7 +33,7 @@ export class ClientService {
   // CREATE NEW CLIENT
   // ==========================================================
   createClient(client: Client) {
-    const token = localStorage.getItem('tether_token');
+    const token = localStorage.getItem('atarline_token');
     const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
     return this.http.post<Client>(this.apiUrl, client, { headers });
   }
@@ -42,7 +42,7 @@ export class ClientService {
   // UPDATE EXISTING CLIENT
   // ==========================================================
   updateClient(id: number, client: Client) {
-    const token = localStorage.getItem('tether_token');
+    const token = localStorage.getItem('atarline_token');
     const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
     return this.http.put<Client>(`${this.apiUrl}/${id}`, client, { headers });
   }
@@ -58,7 +58,7 @@ export class ClientService {
   // GET CLIENT SUMMARY (Lifetime Value & Balance Due)
   // ==========================================================
   getClientSummary(id: number) {
-    const token = localStorage.getItem('tether_token');
+    const token = localStorage.getItem('atarline_token');
     const headers = token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
     return this.http.get<ClientSummary>(`${this.apiUrl}/${id}/summary`, { headers });
   }

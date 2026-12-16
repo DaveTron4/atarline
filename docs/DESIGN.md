@@ -1,6 +1,6 @@
-# Tether design
+# Atarline design
 
-Who uses Tether: people at the counter of a cell phone store, often older and often busy with a customer
+Who uses Atarline: people at the counter of a cell phone store, often older and often busy with a customer
 in front of them. So the app aims to be calm, readable and hard to get lost in, with a little warmth.
 Facebook's app was the reference for that feel: big labeled menu items, rounded cards on a soft grey
 background, round icon buttons and pill-shaped filters.

@@ -4,7 +4,7 @@ import { HttpError, isPositiveInt } from '../utils/httpError.js';
 
 // Checkout and sales history. The rules live in services/sale.service.ts.
 // Only admins can change a price at the counter (discounts).
-// Card payments are run on the store's own card terminal; Tether only records the method.
+// Card payments are run on the store's own card terminal; Atarline only records the method.
 
 // POST /api/sales
 // { client_id?, payment_method, note?, items: [{ product_id, quantity, price? } | { product_unit_id, price? } | { repair_ticket_id, amount }] }

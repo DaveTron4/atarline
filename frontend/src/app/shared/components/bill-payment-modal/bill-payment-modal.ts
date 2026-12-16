@@ -13,7 +13,7 @@ import { PrintService } from '../../../core/services/print';
 import { apiError, money, phone, shortDate } from '../../utils/format';
 
 // Where each carrier's payments were last sent, so the usual choice comes pre-selected (per device).
-const LAST_SERVICE_KEY = 'tether_bill_service_by_carrier';
+const LAST_SERVICE_KEY = 'atarline_bill_service_by_carrier';
 
 const readLastServices = (): Record<string, number> => {
   try {

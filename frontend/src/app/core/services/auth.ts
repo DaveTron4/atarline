@@ -7,8 +7,8 @@ import { environment } from '../../../environments/environment';
 import { PlanService } from './plan';
 import { StoreSettingsService } from './store-settings';
 
-const STORE_ID_KEY = 'tether_store_id';
-const LOGOUT_REASON_KEY = 'tether_logout_reason';
+const STORE_ID_KEY = 'atarline_store_id';
+const LOGOUT_REASON_KEY = 'atarline_logout_reason';
 
 export type MyAccount = { username: string; full_name: string | null; email: string | null; role: string; store_id: string };
 export type ResetLinkInfo = { username: string; store_name: string; store_id: string };
@@ -40,9 +40,9 @@ export class AuthService {
 
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, payload).pipe(
       tap((response) => {
-        localStorage.setItem('tether_token', response.token);
+        localStorage.setItem('atarline_token', response.token);
         
-        localStorage.setItem('tether_user', JSON.stringify(response.user));
+        localStorage.setItem('atarline_user', JSON.stringify(response.user));
 
         // Remember the Store ID on this device so staff only type it once
         this.saveStoreId(storeId);
@@ -66,8 +66,8 @@ export class AuthService {
       // Storage unavailable: the login page just won't say why
     }
 
-    localStorage.removeItem('tether_token');
-    localStorage.removeItem('tether_user');
+    localStorage.removeItem('atarline_token');
+    localStorage.removeItem('atarline_user');
 
     this.currentUser.set(null);
     this.planService.clear();
@@ -81,7 +81,7 @@ export class AuthService {
   // ==========================================================
   isLoggedIn(): boolean {
 
-    return !!localStorage.getItem('tether_token');
+    return !!localStorage.getItem('atarline_token');
   }
 
   // ==========================================================
@@ -129,7 +129,7 @@ export class AuthService {
   changePassword(currentPassword: string, newPassword: string) {
     return this.http
       .post<{ token: string }>(`${this.apiUrl}/change-password`, { current_password: currentPassword, new_password: newPassword })
-      .pipe(tap((r) => localStorage.setItem('tether_token', r.token)));
+      .pipe(tap((r) => localStorage.setItem('atarline_token', r.token)));
   }
 
   updateMyEmail(email: string, currentPassword: string) {
@@ -159,7 +159,7 @@ export class AuthService {
   // HELPER: Get User from Local Storage
   // ==========================================================
   private getUserFromStorage() {
-    const user = localStorage.getItem('tether_user');
+    const user = localStorage.getItem('atarline_user');
     return user ? JSON.parse(user) : null;
   }
 

@@ -28,7 +28,7 @@ const run = async (user, viewport, pages) => {
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto(`${BASE}/login`);
-  await page.fill('#storeId', 'tether');
+  await page.fill('#storeId', 'atarline');
   await page.fill('#username', user);
   await page.fill('#password', PASSWORD);
   await page.click('button[type=submit]');
@@ -65,8 +65,8 @@ const shared = [
 ];
 
 try {
-  await run('tetherAdmin', desktop, [...shared, ['/settings', 'Settings'], ['/employees', 'Employees'], ['/import', 'Import from a spreadsheet']]);
-  await run('tetherEmployee', phone, shared);
+  await run('atarlineAdmin', desktop, [...shared, ['/settings', 'Settings'], ['/employees', 'Employees'], ['/import', 'Import from a spreadsheet']]);
+  await run('atarlineEmployee', phone, shared);
 
   // Logged out: the forgot-password page opens from the login page
   const page = await browser.newPage();

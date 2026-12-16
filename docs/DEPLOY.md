@@ -1,4 +1,4 @@
-# Deploying Tether
+# Deploying Atarline
 
 How code gets from GitHub to the store, and the one-time setup to get there.
 
@@ -104,7 +104,7 @@ So a crash at the counter sends you an email, instead of someone having to remem
 4. Sentry → **Alerts**: the default rule emails you on each new kind of problem. That's enough to start.
 
 What's sent: the error, its stack trace, the page or API route, the store's id and the login's id (look them up
-in Tether), and the browser's name. Not sent: names, emails, phone numbers, PINs, request bodies, headers,
+in Atarline), and the browser's name. Not sent: names, emails, phone numbers, PINs, request bodies, headers,
 cookies or query strings. Each error is tagged `source` = `server`, `browser` or `scheduler`.
 
 Optional: an uptime monitor (Sentry → Uptime, or UptimeRobot) on `https://<your address>/api/health`, which
