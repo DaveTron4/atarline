@@ -9,7 +9,7 @@ const check = (label, cond, detail) => {
   if (!cond) { failures++; console.log('      ', String(JSON.stringify(detail)).slice(0, 400)); }
 };
 const login = async (username) => {
-  const r = await fetch(`${A}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: PASSWORD, subdomain: 'tether' }) });
+  const r = await fetch(`${A}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: PASSWORD, subdomain: 'atarline' }) });
   const body = await r.json();
   if (!body.token) throw new Error(`Couldn't log in as ${username}: ${JSON.stringify(body)}`);
   return body.token;
@@ -19,8 +19,8 @@ const as = (token) => async (method, path, body) => {
   const text = await r.text();
   return { status: r.status, body: text ? JSON.parse(text) : null };
 };
-const staff = as(await login('tetherEmployee'));
-const admin = as(await login('tetherAdmin'));
+const staff = as(await login('atarlineEmployee'));
+const admin = as(await login('atarlineAdmin'));
 check('staff login is a staff login', (await staff('GET', '/auth/me')).body?.role === 'employee');
 
 // ---------- Admin-only: staff get 403 ----------
