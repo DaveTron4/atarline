@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { Client } from '../../../../../../shared/models/client.interface';
@@ -16,6 +16,7 @@ import { apiError, money, phone } from '../../../../../../shared/utils/format';
 
 // Customer page, first tab: what they owe the store, their carrier accounts and recent bill payments.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tab-overview',
   imports: [DatePipe, SubscriptionCard, SubscriptionFormModal, BillPaymentModal],
   templateUrl: './tab-overview.html',

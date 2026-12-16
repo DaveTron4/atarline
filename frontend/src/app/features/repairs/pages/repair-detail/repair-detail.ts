@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -26,6 +26,7 @@ type StatusAction = { status: RepairStatus; label: string; primary?: boolean };
 
 // One repair ticket: move it through the workflow, record parts and payments, hand it back to the customer.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repair-detail',
   imports: [DatePipe, RouterLink, ReactiveFormsModule],
   templateUrl: './repair-detail.html',

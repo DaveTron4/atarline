@@ -16,10 +16,11 @@ router.get('/:id/summary', clientController.getClientSummary);
 router.get('/:id', clientController.getClientById);
 
 // Creates a new client (enforces plan limit)
-router.post('/', isAdmin as any, requireLimit('maxClients') as any, clientController.createClient);
+// Staff add and edit customers at the counter; only admins delete them
+router.post('/', requireLimit('maxClients') as any, clientController.createClient);
 
 // Updates an existing client
-router.put('/:id', isAdmin as any, clientController.updateClient);
+router.put('/:id', clientController.updateClient);
 
 // Records the customer's reminder consent (any staff member)
 router.patch('/:id/consent', clientController.updateConsent);

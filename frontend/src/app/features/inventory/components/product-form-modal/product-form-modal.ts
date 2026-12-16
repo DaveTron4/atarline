@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductService } from '../../../../core/services/product';
 import { PRODUCT_CATEGORIES, Product, ProductInput } from '../../../../shared/models/product.interface';
@@ -7,6 +7,7 @@ import { apiError } from '../../../../shared/utils/format';
 // Add or edit a product (admins). Stock isn't edited here: counted products use "Adjust stock",
 // phones tracked by IMEI are received one by one.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-product-form-modal',
   imports: [ReactiveFormsModule],
   templateUrl: './product-form-modal.html',

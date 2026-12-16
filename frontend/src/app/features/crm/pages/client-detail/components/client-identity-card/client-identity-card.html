@@ -6,10 +6,10 @@
                 <div class="min-w-0">
                     <h1 class="text-xl font-bold leading-tight text-ink">{{ client?.full_name }}</h1>
                     @if (client?.phone_number) {
-                        <a [href]="'tel:' + client?.phone_number" class="mt-1 flex items-center gap-2 text-ink-2 hover:text-primary"><lucide-icon name="phone" [size]="16" />{{ phone(client?.phone_number) }}</a>
+                        <a [href]="'tel:' + $safeNavigationMigration(client?.phone_number)" class="mt-1 flex items-center gap-2 text-ink-2 hover:text-primary"><svg lucideIcon="phone" [size]="16" />{{ phone($safeNavigationMigration(client?.phone_number)) }}</a>
                     }
                     @if (client?.email) {
-                        <p class="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted"><lucide-icon name="mail" [size]="16" class="shrink-0" /><span class="truncate">{{ client?.email }}</span></p>
+                        <p class="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted"><svg lucideIcon="mail" [size]="16" class="shrink-0" /><span class="truncate">{{ client?.email }}</span></p>
                     }
                 </div>
             </div>
@@ -17,12 +17,10 @@
             <!-- What to do next -->
             <div class="flex flex-col gap-2">
                 @if (canRepairs()) {
-                    <button type="button" class="btn-primary-action w-full" (click)="showRepair.set(true)"><lucide-icon name="wrench" [size]="20" />New repair</button>
+                    <button type="button" class="btn-primary-action w-full" (click)="showRepair.set(true)"><svg lucideIcon="wrench" [size]="20" />New repair</button>
                 }
-                <a routerLink="/checkout" class="btn-outline w-full"><lucide-icon name="shopping-cart" [size]="20" />Sell something</a>
-                @if (isAdmin()) {
-                    <button type="button" class="btn-quiet w-full" (click)="showEdit.set(true)"><lucide-icon name="pencil" [size]="18" />Edit customer</button>
-                }
+                <a routerLink="/checkout" class="btn-outline w-full"><svg lucideIcon="shopping-cart" [size]="20" />Sell something</a>
+                <button type="button" class="btn-quiet w-full" (click)="showEdit.set(true)"><svg lucideIcon="pencil" [size]="18" />Edit customer</button>
             </div>
 
             <div class="grid grid-cols-2 gap-3 border-t border-line pt-4">
@@ -64,7 +62,7 @@
             <div class="flex flex-col gap-2" data-testid="client-reminders">
                 <p class="text-sm font-semibold text-ink-2">Email reminders</p>
                 @if (client?.email_opt_in) {
-                    <p class="text-sm text-green-700">On{{ client?.email_opt_in_at ? ' since ' + (client?.email_opt_in_at | date: 'MMM d, y') : '' }}</p>
+                    <p class="text-sm text-green-700">On{{ client?.email_opt_in_at ? ' since ' + ($safeNavigationMigration(client?.email_opt_in_at) | date: 'MMM d, y') : '' }}</p>
                     @if (!client?.email) { <p class="text-xs text-amber-700">No email address saved, so nothing can be sent.</p> }
                     <button type="button" class="self-start text-sm text-gray-600 underline" [disabled]="savingConsent" (click)="setConsent(false)">Turn off</button>
                 } @else {

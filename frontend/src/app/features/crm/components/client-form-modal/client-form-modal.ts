@@ -1,7 +1,7 @@
-import { Component, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Output, EventEmitter, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideAngularModule, X, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
+import { LucideDynamicIcon, provideLucideIcons, LucideX } from '@lucide/angular';
 import { forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
@@ -17,16 +17,13 @@ import { Subscription } from '../../../../shared/models/subscription.interface';
 
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-client-form-modal',
-  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, LucideDynamicIcon],
   templateUrl: './client-form-modal.html',
   styleUrl: './client-form-modal.css',
   providers: [
-    {
-      provide: LUCIDE_ICONS, 
-      multi: true,
-      useValue: new LucideIconProvider({ X })
-    }
+    provideLucideIcons(LucideX)
   ]
 })
 export class ClientFormModal {

@@ -303,7 +303,7 @@
     .kpi-label { @apply text-[0.95rem] font-semibold text-ink-2; }
     .kpi-value { @apply text-[1.6rem] sm:text-[2rem] font-bold leading-tight text-ink; font-variant-numeric: tabular-nums; }
     .kpi-note { @apply mt-auto flex items-center gap-1.5 text-sm text-muted; }
-    .kpi-note lucide-icon { flex-shrink: 0; }
+    .kpi-note svg { flex-shrink: 0; }
     /* Needs someone today: the lime highlighter stripe down the left edge */
     .kpi-attention { box-shadow: inset 6px 0 0 var(--brand-accent), var(--shadow-card); }
     .page {

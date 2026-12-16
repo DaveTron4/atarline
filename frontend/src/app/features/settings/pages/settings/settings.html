@@ -19,9 +19,9 @@
       ]; track m.value) {
         <button type="button" role="radio" [attr.aria-checked]="theme.mode() === m.value" (click)="theme.set($any(m.value))"
                 class="choice flex items-center gap-3 text-left" [class.choice-selected]="theme.mode() === m.value">
-          <lucide-icon [name]="m.icon" [size]="22" />
+          <svg [lucideIcon]="m.icon" [size]="22" />
           <span class="flex-1 font-semibold">{{ m.label }}</span>
-          @if (theme.mode() === m.value) { <lucide-icon name="check" [size]="20" class="text-primary-ink" /> }
+          @if (theme.mode() === m.value) { <svg lucideIcon="check" [size]="20" class="text-primary-ink" /> }
         </button>
       }
     </div>
@@ -43,7 +43,7 @@
           </span>
           <span class="flex w-full items-center justify-between font-semibold">
             {{ p.name }}
-            @if (selectedPreset() === p.name) { <lucide-icon name="check" [size]="18" class="text-primary-ink" /> }
+            @if (selectedPreset() === p.name) { <svg lucideIcon="check" [size]="18" class="text-primary-ink" /> }
           </span>
         </button>
       }
@@ -133,10 +133,10 @@
     <h2 id="more-title" class="panel-title">More settings</h2>
     <p class="mb-3 text-sm text-muted">These live with the work they change.</p>
     <div class="grid gap-2 sm:grid-cols-2">
-      <a routerLink="/checkout" class="nav-link border border-line"><lucide-icon name="shopping-cart" [size]="20" />Sales tax and payment types: Checkout</a>
-      <a routerLink="/end-of-day" class="nav-link border border-line"><lucide-icon name="calculator" [size]="20" />Starting cash and closing: End of day</a>
-      <a routerLink="/bills" class="nav-link border border-line"><lucide-icon name="receipt" [size]="20" />Carriers and fees: Bill pay</a>
-      <a routerLink="/reminders" class="nav-link border border-line"><lucide-icon name="bell" [size]="20" />Email reminders: Reminders</a>
+      <a routerLink="/checkout" class="nav-link border border-line"><svg lucideIcon="shopping-cart" [size]="20" />Sales tax and payment types: Checkout</a>
+      <a routerLink="/end-of-day" class="nav-link border border-line"><svg lucideIcon="calculator" [size]="20" />Starting cash and closing: End of day</a>
+      <a routerLink="/bills" class="nav-link border border-line"><svg lucideIcon="receipt" [size]="20" />Carriers and fees: Bill pay</a>
+      <a routerLink="/reminders" class="nav-link border border-line"><svg lucideIcon="bell" [size]="20" />Email reminders: Reminders</a>
     </div>
   </section>
 </div>

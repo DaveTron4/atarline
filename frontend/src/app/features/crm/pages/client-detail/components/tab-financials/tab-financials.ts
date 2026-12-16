@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Input } from '@angular/core';
 
@@ -6,6 +6,7 @@ import { Input } from '@angular/core';
 import { Client } from '../../../../../../shared/models/client.interface';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tab-financials',
   imports: [],
   templateUrl: './tab-financials.html',

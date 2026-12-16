@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { PrintService, labelQuery } from '../../../../core/services/print';
 import { ProductService } from '../../../../core/services/product';
 import { StoreSettingsService } from '../../../../core/services/store-settings';
@@ -15,6 +15,7 @@ type Row = { product: Product; copies: number };
 //   * Products without a barcode: admins make one here (the store's own code, shared by every item of that product)
 //   * Label stock: the label printer's roll size or Avery 5160 sheets. An admin's choice is saved for the store.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-print-labels-modal',
   imports: [Barcode],
   templateUrl: './print-labels-modal.html',

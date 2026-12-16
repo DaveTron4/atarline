@@ -54,7 +54,7 @@ const createCheckoutSession = async (req: Request, res: Response) => {
         const session = await getStripe().checkout.sessions.create({
             billing_address_collection: 'auto',
             mode: 'subscription',
-            payment_method_types: ['card'],
+            allowed_payment_method_types: ['card'],
             line_items: [{ price: price_id, quantity: 1 }],
             success_url: `${FRONTEND_URL}/signup/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${FRONTEND_URL}/signup/cancel`,

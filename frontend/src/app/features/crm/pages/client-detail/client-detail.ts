@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ClientService } from '../../../../core/services/client';
@@ -7,6 +7,7 @@ import { ClientIdentityCard } from './components/client-identity-card/client-ide
 
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-client-detail',
   imports: [CommonModule, ClientIdentityCard],
   templateUrl: './client-detail.html',

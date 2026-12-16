@@ -64,10 +64,10 @@
 </div>
 
 @if (showAccountForm(); as mode) {
-  <app-subscription-form-modal [mode]="mode" [clientId]="client?.id" [subscription]="editing()"
-    [defaultAccountNumber]="client?.phone_number" (close)="showAccountForm.set(null)" (submitted)="onAccountSaved()" />
+  <app-subscription-form-modal [mode]="mode" [clientId]="$safeNavigationMigration(client?.id)" [subscription]="editing()"
+    [defaultAccountNumber]="$safeNavigationMigration(client?.phone_number)" (close)="showAccountForm.set(null)" (submitted)="onAccountSaved()" />
 }
 
 @if (showPayment()) {
-  <app-bill-payment-modal [account]="payingAccount()" [clientId]="client?.id" (close)="showPayment.set(false)" (submitted)="onPaid($event)" />
+  <app-bill-payment-modal [account]="payingAccount()" [clientId]="$safeNavigationMigration(client?.id)" (close)="showPayment.set(false)" (submitted)="onPaid($event)" />
 }

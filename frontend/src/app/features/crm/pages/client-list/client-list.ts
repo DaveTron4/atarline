@@ -1,8 +1,8 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth';
-import { LucideAngularModule, MoreHorizontal,Plus, Search, Edit, Trash2, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
+import { LucideDynamicIcon, provideLucideIcons, LucidePlus, LucideSearch } from '@lucide/angular';
 
 // Components
 import { ClientTable } from '../../components/client-table/client-table';
@@ -15,16 +15,13 @@ import { Client } from '../../../../shared/models/client.interface';
 import { ClientService } from '../../../../core/services/client';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-client-list',
-  imports: [CommonModule, RouterLink, LucideAngularModule, ClientTable, ClientFormModal],
+  imports: [CommonModule, RouterLink, LucideDynamicIcon, ClientTable, ClientFormModal],
   templateUrl: './client-list.html',
   styleUrl: './client-list.css',
   providers: [
-    {
-      provide: LUCIDE_ICONS,
-      multi: true,
-      useValue: new LucideIconProvider({ MoreHorizontal, Plus, Search, Edit, Trash2 })
-    }
+    provideLucideIcons(LucidePlus, LucideSearch)
   ]
 })
 export class ClientList implements OnInit{

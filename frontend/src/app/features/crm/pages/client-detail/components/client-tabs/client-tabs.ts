@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Input } from '@angular/core';
 
@@ -11,6 +11,7 @@ import {TabDevices } from '../tab-devices/tab-devices';
 import { TabFinancials } from '../tab-financials/tab-financials';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-client-tabs',
   imports: [CommonModule, TabOverview, TabDevices, TabFinancials],
   templateUrl: './client-tabs.html',

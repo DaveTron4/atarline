@@ -1,9 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService, MyAccount } from '../../../../core/services/auth';
 
 // My account (everyone): change my password, and the email "Forgot your password?" sends to.
 // Both need the current password, so someone using a computer left logged in can't take over the login.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-account',
   template: `
     <div class="page max-w-3xl">

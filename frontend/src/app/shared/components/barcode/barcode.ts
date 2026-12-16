@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, input, viewChild } from '@angular/core';
+import { Component, ElementRef, effect, input, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import JsBarcode from 'jsbarcode';
 import { barcodeKind, canPrintBarcode } from '../../utils/barcode';
 
@@ -6,6 +6,7 @@ import { barcodeKind, canPrintBarcode } from '../../utils/barcode';
 // It stretches to its box: give the host a width and height. Bars are always black on white, in dark mode too,
 // because scanners need that contrast.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-barcode',
   template: `<svg #svg class="absolute inset-0 block h-full w-full" preserveAspectRatio="none" role="img" [attr.aria-label]="'Barcode ' + code()"></svg>`,
   host: { class: 'relative block overflow-hidden bg-white' },

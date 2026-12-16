@@ -16,10 +16,11 @@ router.get('/client/:client_id', deviceController.getDevicesByClientId);
 router.get('/:id', deviceController.getDeviceById);
 
 // Create a new device
-router.post('/', isAdmin as any, deviceController.createDevice);
+// Staff register and edit customers' devices (repair intake does too); only admins delete them
+router.post('/', deviceController.createDevice);
 
 // Update an existing device
-router.put('/:id', isAdmin as any, deviceController.updateDevice);
+router.put('/:id', deviceController.updateDevice);
 
 // Delete a device
 router.delete('/:id', isAdmin as any, deviceController.deleteDevice);

@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { BILL_STATUS_LABELS, BILL_STATUS_STYLES, Subscription } from '../../../../shared/models/subscription.interface';
 import { money, phone, shortDate } from '../../../../shared/utils/format';
 
 // One carrier account on the customer page: carrier, number, bill status, and quick actions.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-subscription-card',
   imports: [DatePipe],
   templateUrl: './subscription-card.html',

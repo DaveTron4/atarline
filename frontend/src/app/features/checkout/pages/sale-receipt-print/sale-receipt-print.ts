@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -12,6 +12,7 @@ import { apiError, money } from '../../../../shared/utils/format';
 // Opened in a hidden iframe by PrintService with ?autoprint=1, or directly to preview / reprint.
 // Phones show their IMEI so the receipt doubles as proof of purchase for warranty and returns.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-sale-receipt-print',
   imports: [DatePipe],
   templateUrl: './sale-receipt-print.html',

@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 
 export interface DayColumn {
   day: string; // 'YYYY-MM-DD'
@@ -30,6 +30,7 @@ const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions) => {
 // One column per day, single series in the store's primary color. Hover (or tap) a day for its
 // numbers; "Show as table" gives the same data as text for screen readers and anyone who prefers it.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-day-columns',
   template: `
     <div class="relative" (mouseleave)="hover.set(null)">

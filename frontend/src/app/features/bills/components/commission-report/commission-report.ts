@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { BillPaymentService } from '../../../../core/services/bill-payment';
 import { StoreSettingsService } from '../../../../core/services/store-settings';
 import { CommissionReport } from '../../../../shared/models/billPayment.interface';
@@ -7,6 +7,7 @@ import { apiError, money, todayIn } from '../../../../shared/utils/format';
 // Monthly (or any range) totals per carrier and per payment service, so the store can check the
 // commission each carrier actually paid against what it should have paid.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-commission-report',
   templateUrl: './commission-report.html',
 })

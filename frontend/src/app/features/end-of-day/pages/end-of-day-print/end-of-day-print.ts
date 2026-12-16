@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -11,6 +11,7 @@ import { apiError, money } from '../../../../shared/utils/format';
 // The end-of-day report on the receipt printer, to keep with the day's paperwork.
 // Opened in a hidden iframe by PrintService with ?autoprint=1, or directly to preview.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-end-of-day-print',
   imports: [DatePipe],
   templateUrl: './end-of-day-print.html',

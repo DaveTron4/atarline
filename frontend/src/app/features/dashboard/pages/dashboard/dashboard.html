@@ -9,12 +9,12 @@
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
-      <a routerLink="/checkout" class="btn-primary-action"><lucide-icon name="shopping-cart" [size]="20" />New sale</a>
+      <a routerLink="/checkout" class="btn-primary-action"><svg lucideIcon="shopping-cart" [size]="20" />New sale</a>
       @if (canRepairs()) {
-        <a routerLink="/repairs" class="btn-outline"><lucide-icon name="wrench" [size]="20" />New repair</a>
+        <a routerLink="/repairs" class="btn-outline"><svg lucideIcon="wrench" [size]="20" />New repair</a>
       }
       @if (canBills()) {
-        <a routerLink="/bills" class="btn-outline"><lucide-icon name="receipt" [size]="20" />Pay a bill</a>
+        <a routerLink="/bills" class="btn-outline"><svg lucideIcon="receipt" [size]="20" />Pay a bill</a>
       }
     </div>
   </header>
@@ -22,7 +22,7 @@
   @if (error()) {
     <div class="alert-error flex items-center justify-between gap-3" role="alert">
       <span>{{ error() }}</span>
-      <button type="button" class="btn-outline" (click)="load()"><lucide-icon name="refresh-cw" [size]="18" />Try again</button>
+      <button type="button" class="btn-outline" (click)="load()"><svg lucideIcon="refresh-cw" [size]="18" />Try again</button>
     </div>
   }
 
@@ -46,7 +46,7 @@
           <span class="kpi-value money">{{ money(d.today_summary.store_money) }}</span>
           @if (moneyTrend(); as t) {
             <span class="kpi-note" [class.text-success]="t.dir === 'up'">
-              <lucide-icon [name]="t.dir === 'up' ? 'trending-up' : t.dir === 'down' ? 'trending-down' : 'minus'" [size]="16" />{{ t.text }}
+              <svg [lucideIcon]="t.dir === 'up' ? 'trending-up' : t.dir === 'down' ? 'trending-down' : 'minus'" [size]="16" />{{ t.text }}
             </span>
           }
         </a>
@@ -57,7 +57,7 @@
         <span class="kpi-value">{{ d.today_summary.sales }}</span>
         @if (salesTrend(); as t) {
           <span class="kpi-note" [class.text-success]="t.dir === 'up'">
-            <lucide-icon [name]="t.dir === 'up' ? 'trending-up' : t.dir === 'down' ? 'trending-down' : 'minus'" [size]="16" />{{ t.text }}
+            <svg [lucideIcon]="t.dir === 'up' ? 'trending-up' : t.dir === 'down' ? 'trending-down' : 'minus'" [size]="16" />{{ t.text }}
           </span>
         }
         @if (canBills() && d.today_summary.bill_payments) {
@@ -111,7 +111,7 @@
             </p>
           </div>
           <button type="button" class="btn-quiet min-h-10 text-sm" (click)="showTable.set(!showTable())" [attr.aria-pressed]="showTable()">
-            <lucide-icon [name]="showTable() ? 'chart-column' : 'table'" [size]="18" />{{ showTable() ? 'Show chart' : 'Show as table' }}
+            <svg [lucideIcon]="showTable() ? 'chart-column' : 'table'" [size]="18" />{{ showTable() ? 'Show chart' : 'Show as table' }}
           </button>
         </div>
         @if (!showTable()) {
@@ -183,7 +183,7 @@
             </ul>
             @if (r.ready_count > r.ready.length) { <p class="mt-2 text-sm text-muted">And {{ r.ready_count - r.ready.length }} more</p> }
           } @else {
-            <div class="flex items-center gap-3 text-muted"><lucide-icon name="circle-check" [size]="22" class="text-success" />No finished repairs waiting.</div>
+            <div class="flex items-center gap-3 text-muted"><svg lucideIcon="circle-check" [size]="22" class="text-success" />No finished repairs waiting.</div>
           }
           @if (r.late > 0) {
             <p class="mt-3 rounded-[10px] bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{{ r.late }} {{ r.late === 1 ? 'repair is' : 'repairs are' }} past the promised time.</p>
@@ -212,7 +212,7 @@
               }
             </ul>
           } @else {
-            <div class="flex items-center gap-3 text-muted"><lucide-icon name="circle-check" [size]="22" class="text-success" />No bills late or due soon.</div>
+            <div class="flex items-center gap-3 text-muted"><svg lucideIcon="circle-check" [size]="22" class="text-success" />No bills late or due soon.</div>
           }
         </section>
       }
@@ -240,7 +240,7 @@
           </ul>
           @if (d.low_stock.count > d.low_stock.items.length) { <p class="mt-2 text-sm text-muted">And {{ d.low_stock.count - d.low_stock.items.length }} more</p> }
         } @else {
-          <div class="flex items-center gap-3 text-muted"><lucide-icon name="circle-check" [size]="22" class="text-success" />Everything is above its minimum.</div>
+          <div class="flex items-center gap-3 text-muted"><svg lucideIcon="circle-check" [size]="22" class="text-success" />Everything is above its minimum.</div>
         }
       </section>
     </div>

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, Injector } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, Injector, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -12,6 +12,7 @@ import { apiError, money } from '../../../../shared/utils/format';
 // store's receipt paper. Opened in a hidden iframe by PrintService with ?autoprint=1, or directly to preview.
 // The passcode is never printed: it stays in the app.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repair-print',
   imports: [DatePipe],
   templateUrl: './repair-print.html',

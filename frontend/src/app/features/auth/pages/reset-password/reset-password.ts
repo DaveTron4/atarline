@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService, ResetLinkInfo } from '../../../../core/services/auth';
 import { StoreMark } from '../../../../shared/components/store-mark/store-mark';
@@ -6,6 +6,7 @@ import { StoreMark } from '../../../../shared/components/store-mark/store-mark';
 // The page the reset email links to (/reset-password?token=...). It first checks the link and says which
 // store and login it's for, then sets the new password. Works whether or not someone is logged in.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reset-password',
   imports: [RouterLink, StoreMark],
   template: `

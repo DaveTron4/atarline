@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 // Any address the app doesn't know
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-not-found',
   imports: [RouterLink],
   template: `

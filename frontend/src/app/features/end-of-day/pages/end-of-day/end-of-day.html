@@ -44,7 +44,7 @@
           @if (rr.close) {
             <span class="status-badge border-green-200 bg-green-50 text-green-800">Closed</span>
             <span class="ml-1 text-gray-600">by {{ rr.close.closed_by_name }} at {{ rr.close.closed_at | date: 'h:mm a' }}
-              @if (full()?.close?.updated_at) { · changed by {{ full()?.close?.updated_by_name }} {{ full()?.close?.updated_at | date: 'MMM d, h:mm a' }} }</span>
+              @if (full()?.close?.updated_at) { · changed by {{ full()?.close?.updated_by_name }} {{ $safeNavigationMigration(full()?.close?.updated_at) | date: 'MMM d, h:mm a' }} }</span>
           } @else {
             <span class="status-badge border-amber-200 bg-amber-50 text-amber-800">Not closed</span>
           }
@@ -56,7 +56,7 @@
       @if (r.close?.changed_since) {
         <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           Something on this day changed after it was closed (for example a bill payment was voided), so the cash
-          expected is now {{ money(r.drawer.expected) }} instead of {{ money(r.close?.expected_cash) }}.
+          expected is now {{ money(r.drawer.expected) }} instead of {{ money($safeNavigationMigration(r.close?.expected_cash)) }}.
           @if (isAdmin()) { Update the close to record it. }
         </div>
       }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth';
@@ -20,6 +20,7 @@ const toCents = (v: number | string | null | undefined) => Math.round(Number(v ?
 // without seeing the expected cash). Admins can change a closed day and see commission, per-person totals
 // and the history.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-end-of-day',
   imports: [DatePipe, RouterLink],
   templateUrl: './end-of-day.html',

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BillPaymentService } from '../../../../core/services/bill-payment';
 import { StoreSettingsService } from '../../../../core/services/store-settings';
@@ -17,6 +17,7 @@ const carrierForm = () => new FormGroup({
 // Admin setup for bill payments: the store's carriers (commission and fee), where payments are sent,
 // and the bill settings (time zone, due-soon window, receipt note).
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-bill-setup',
   imports: [ReactiveFormsModule],
   templateUrl: './bill-setup.html',

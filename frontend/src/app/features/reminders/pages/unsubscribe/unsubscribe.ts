@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ReminderService } from '../../../../core/services/reminder';
 
 // Public page a customer reaches from "Stop these emails" in a reminder. Opening the link changes nothing
 // (email apps open links to scan them); the customer presses the button to stop the emails.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-unsubscribe',
   template: `
     <main class="flex min-h-screen items-center justify-center bg-gray-50 p-6">

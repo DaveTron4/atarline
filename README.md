@@ -203,7 +203,7 @@ tether/
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **Angular 21** - Modern web framework with Signals
+- **Angular 22** - Modern web framework with Signals
 - **TypeScript** - Type-safe JavaScript
 - **Tailwind CSS v4** - Utility-first CSS with dynamic theming
 - **RxJS** - Reactive programming
@@ -230,7 +230,13 @@ tether/
 |------|-------------|
 | **Superadmin** | Create/manage tenants, onboard tenant admins |
 | **Admin** | Full access within their tenant, register employees |
-| **Employee** | Operational access within their tenant (CRM, inventory, sales, repairs) |
+| **Employee** (Staff) | The counter: checkout, repairs and their payments, bill payments, adding and editing customers, their devices and carrier accounts, closing the day (if the store allows it) |
+
+Admin only (the server answers 403 to staff, whatever the app shows; `test/api/roles.api.mjs` checks each one):
+logins, store settings, import, adding or changing products, prices and stock, refunds, voiding bill payments,
+carriers and payment services, the commission report, end-of-day history and changing a closed day, sending
+reminders, deleting customers and devices, and billing. Custom roles with per-store permissions are planned after
+the pilot.
 
 ### Logging in
 Every login names its store with a **Store ID** (the tenant's `subdomain` value, e.g. `mainstreet`).

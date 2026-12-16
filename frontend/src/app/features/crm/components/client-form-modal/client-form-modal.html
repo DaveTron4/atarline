@@ -1,7 +1,7 @@
 <div class="client-form-modal-overlay">
     <div class="client-form-modal">
         <h2 class="text-2xl font-semibold mb-4">Add New Client</h2>
-        <lucide-icon name="x" class="w-5 h-5 absolute top-4 right-4  cursor-pointer hover:bg-gray-200 rounded-full p-1" (click)="close.emit()"></lucide-icon>
+        <svg lucideIcon="x" class="w-5 h-5 absolute top-4 right-4  cursor-pointer hover:bg-gray-200 rounded-full p-1" (click)="close.emit()"></svg>
         <form [formGroup]="clientForm" (ngSubmit)="onSubmit()" class="space-y-5">
             <div class="flex flex-col gap-6">
                 <div class="flex flex-col gap-6 md:flex-row">

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SaleService } from '../../../../core/services/sale';
@@ -10,6 +10,7 @@ const toCents = (v: string | number | null | undefined) => Math.round(Number(v ?
 
 // One receipt: its lines, refunds, reprint, and refunding some or all of it (admins).
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-sale-detail-modal',
   imports: [DatePipe, RouterLink],
   templateUrl: './sale-detail-modal.html',

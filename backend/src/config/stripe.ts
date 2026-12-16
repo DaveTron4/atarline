@@ -11,7 +11,7 @@ export const getStripe = (): Stripe => {
   if (!client) {
     const key = process.env.STRIPE_SECRET_KEY;
     if (!key) throw new Error('STRIPE_SECRET_KEY is not configured');
-    client = new Stripe(key, { apiVersion: '2026-02-25.clover' });
+    client = new Stripe(key, { apiVersion: '2026-11-18.endive' });
   }
   return client;
 };

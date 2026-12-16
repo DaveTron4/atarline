@@ -1,8 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  LucideAngularModule, LUCIDE_ICONS, LucideIconProvider, Sun, Moon, MonitorSmartphone, Check, ShoppingCart, Receipt, Bell, Calculator,
-} from 'lucide-angular';
+import { LucideDynamicIcon, provideLucideIcons, LucideSun, LucideMoon, LucideMonitorSmartphone, LucideCheck, LucideShoppingCart, LucideReceipt, LucideBell, LucideCalculator } from '@lucide/angular';
 
 import { BrandingService, DEFAULT_PALETTE, PALETTE_PRESETS, Palette } from '../../../../core/services/branding';
 import { StoreSettingsService } from '../../../../core/services/store-settings';
@@ -29,15 +27,12 @@ type ColorKey = keyof Palette;
 // Settings that belong to one task stay on that page (tax on Checkout, closing on End of day, ...);
 // the bottom of this page links to them.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-settings',
-  imports: [RouterLink, LucideAngularModule, StoreMark],
+  imports: [RouterLink, LucideDynamicIcon, StoreMark],
   templateUrl: './settings.html',
   providers: [
-    {
-      provide: LUCIDE_ICONS,
-      multi: true,
-      useValue: new LucideIconProvider({ Sun, Moon, MonitorSmartphone, Check, ShoppingCart, Receipt, Bell, Calculator }),
-    },
+    provideLucideIcons(LucideSun, LucideMoon, LucideMonitorSmartphone, LucideCheck, LucideShoppingCart, LucideReceipt, LucideBell, LucideCalculator),
   ],
 })
 export class Settings {

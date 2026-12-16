@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeService } from '../../../../core/services/employee';
 import { User } from '../../../../shared/models/user.interface';
@@ -8,6 +8,7 @@ import { User } from '../../../../shared/models/user.interface';
 // For yourself: details only. Your own password is under My account, and you can't change your own
 // role or turn off your own login, so a store can't lock itself out.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-employee-edit-modal',
   imports: [RouterLink],
   template: `

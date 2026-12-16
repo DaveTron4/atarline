@@ -1,10 +1,8 @@
-import { Component, ElementRef, EventEmitter, HostListener, Output, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Output, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin, of, Subject, Subscription } from 'rxjs';
 import { catchError, debounceTime, switchMap } from 'rxjs/operators';
-import {
-  LucideAngularModule, LUCIDE_ICONS, LucideIconProvider, Menu, Search, Moon, Sun, Monitor, LogOut, X, KeyRound,
-} from 'lucide-angular';
+import { LucideDynamicIcon, provideLucideIcons, LucideMenu, LucideSearch, LucideMoon, LucideSun, LucideMonitor, LucideLogOut, LucideX, LucideKeyRound } from '@lucide/angular';
 
 import { AuthService } from '../../../core/services/auth';
 import { ThemeService, ThemeMode } from '../../../core/services/theme';
@@ -19,11 +17,12 @@ type Result = { kind: 'Customer' | 'Repair' | 'Product'; title: string; detail: 
 // The top bar: menu button (phones/tablets), search for customers, repairs and products,
 // light/dark mode and the person's menu.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-header',
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './header.html',
   providers: [
-    { provide: LUCIDE_ICONS, multi: true, useValue: new LucideIconProvider({ Menu, Search, Moon, Sun, Monitor, LogOut, X, KeyRound }) },
+    provideLucideIcons(LucideMenu, LucideSearch, LucideMoon, LucideSun, LucideMonitor, LucideLogOut, LucideX, LucideKeyRound),
   ],
 })
 export class Header {

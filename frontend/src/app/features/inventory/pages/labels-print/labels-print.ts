@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ProductService } from '../../../../core/services/product';
@@ -23,6 +23,7 @@ const SIZES: Record<LabelFormat, { w: number; h: number; sheet?: { cols: number;
 //   Sheets fill Avery 5160 pages; skip leaves the first labels of a used sheet blank.
 // Opened in a hidden iframe by PrintService with ?autoprint=1, or directly to preview.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-labels-print',
   imports: [Barcode],
   templateUrl: './labels-print.html',

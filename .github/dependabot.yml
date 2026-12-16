@@ -13,6 +13,11 @@ updates:
     groups:
       angular: { patterns: ['@angular/*', '@angular-devkit/*'] }
       frontend: { patterns: ['*'], exclude-patterns: ['@angular/*', '@angular-devkit/*'] }
+    ignore:
+      # Each Angular release supports one TypeScript minor version (Angular 22: TypeScript 6.0), so TypeScript
+      # moves with Angular upgrades (ng update), not on its own. Patch updates still come.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

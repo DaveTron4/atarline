@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ProductService } from '../../../../core/services/product';
@@ -10,6 +10,7 @@ const CARRIER_LOCKS = ['Unlocked', 'AT&T', 'T-Mobile', 'Verizon', 'Metro', 'Cric
 // The phones of one product tracked by IMEI: what's in stock, what sold, and receiving new ones (admins).
 // Receiving: scan the IMEIs one per line; the details below apply to all of them.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-product-units-modal',
   imports: [DatePipe, ReactiveFormsModule],
   templateUrl: './product-units-modal.html',

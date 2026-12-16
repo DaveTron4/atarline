@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ClientService } from '../../../../core/services/client';
 import { Client } from '../../../../shared/models/client.interface';
 import { apiError } from '../../../../shared/utils/format';
@@ -6,6 +6,7 @@ import { apiError } from '../../../../shared/utils/format';
 // Change a customer's name, phone, email, ZIP and notes (admins; the server only lets admins edit customers).
 // Email reminder consent is changed on the customer card, where staff record that the customer agreed.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-client-edit-modal',
   template: `
     <div class="modal-overlay" (click)="close.emit()">

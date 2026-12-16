@@ -17,37 +17,37 @@
     "user:reset-password:prod": "node ./dist/scripts/resetPassword.js",
     "reminders:run": "tsx ./src/scripts/runReminders.ts",
     "reminders:run:prod": "node ./dist/scripts/runReminders.js",
-    "test:api": "node test/api/repairs.api.mjs && node test/api/billPayments.api.mjs && node test/api/checkout.api.mjs && node test/api/endOfDay.api.mjs && node test/api/reminders.api.mjs && node test/api/dashboard.api.mjs && node test/api/barcodes.api.mjs && node test/api/passwords.api.mjs && node test/api/import.api.mjs"
+    "test:api": "node test/api/repairs.api.mjs && node test/api/billPayments.api.mjs && node test/api/checkout.api.mjs && node test/api/endOfDay.api.mjs && node test/api/reminders.api.mjs && node test/api/dashboard.api.mjs && node test/api/barcodes.api.mjs && node test/api/passwords.api.mjs && node test/api/import.api.mjs && node test/api/roles.api.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@sentry/node": "11.15.0",
+    "@sentry/node": "11.23.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
-    "dotenv": "^17.2.3",
+    "dotenv": "^18.0.10",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^10.6.4",
     "pg": "^8.17.2",
-    "stripe": "^20.4.1"
+    "stripe": "^23.3.0"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^25.0.9",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.16.0",
     "nodemon": "^3.1.11",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "ts-node": {
     "esm": true,

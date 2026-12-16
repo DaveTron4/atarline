@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Client } from '../../models/client.interface';
 import { Device } from '../../models/device.interface';
@@ -13,6 +13,7 @@ import { apiError, fromDateTimeLocal } from '../../utils/format';
 // Repair intake: customer (existing or new walk-in) → device (existing or new) → problem,
 // quote and deposit. Everything is saved in one request, so a failed intake leaves nothing half-created.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repair-form-modal',
   imports: [ReactiveFormsModule],
   templateUrl: './repair-form-modal.html',

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth';
@@ -19,6 +19,7 @@ const HOURS = Array.from({ length: 25 }, (_, h) => h);
 //   Sent (everyone):    every reminder sent or failed
 //   Setup (admins):     which reminders, when, reply-to address, the store's own wording, a test email
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-reminders',
   imports: [DatePipe, RouterLink],
   templateUrl: './reminders.html',

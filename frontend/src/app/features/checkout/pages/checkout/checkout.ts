@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -39,6 +39,7 @@ const toCents = (v: string | number | null | undefined) => Math.round(Number(v ?
 // The register: scan phones by IMEI and products by barcode, take repair payments, and record the sale.
 // Card payments are run on the store's own card terminal; Atarline records the method.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-checkout',
   imports: [DatePipe, RouterLink, SaleDetailModal],
   templateUrl: './checkout.html',

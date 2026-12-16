@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime } from 'rxjs';
@@ -18,6 +18,7 @@ import { apiError, isOverdue, money } from '../../../../shared/utils/format';
 
 // Repairs home: a board of everything in the shop (one column per status), and a searchable list of all tickets.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repairs',
   imports: [DatePipe, RouterLink, RepairFormModal],
   templateUrl: './repairs.html',

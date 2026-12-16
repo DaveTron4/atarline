@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Client } from '../../../../shared/models/client.interface';
 import { phone } from '../../../../shared/utils/format';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-client-table',
   imports: [DatePipe, RouterLink],
   templateUrl: './client-table.html',

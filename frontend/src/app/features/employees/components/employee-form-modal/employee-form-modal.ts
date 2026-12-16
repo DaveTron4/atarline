@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { EmployeeService } from '../../../../core/services/employee';
 import { User } from '../../../../shared/models/user.interface';
@@ -12,6 +12,7 @@ interface Tenant {
 
 // Add a login (admins). The email is optional but lets the person reset a forgotten password themselves.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-employee-form-modal',
   template: `
     <div class="modal-overlay" (click)="close.emit()">

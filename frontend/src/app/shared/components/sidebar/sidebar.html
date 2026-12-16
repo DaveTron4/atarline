@@ -6,7 +6,7 @@
       <p class="text-xs capitalize text-muted">{{ tier() }} plan</p>
     </div>
     <button type="button" class="icon-btn lg:hidden" aria-label="Close menu" (click)="close.emit()">
-      <lucide-icon name="x" class="h-5 w-5" aria-hidden="true"></lucide-icon>
+      <svg lucideIcon="x" class="h-5 w-5" aria-hidden="true"></svg>
     </button>
   </div>
 
@@ -19,7 +19,7 @@
             <li>
               <a [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive"
                  [attr.aria-current]="rla.isActive ? 'page' : null" class="nav-link" (click)="navigate.emit()">
-                <lucide-icon [name]="item.icon" class="nav-icon" aria-hidden="true"></lucide-icon>
+                <svg [lucideIcon]="item.icon" class="nav-icon" aria-hidden="true"></svg>
                 <span>{{ item.label }}</span>
               </a>
             </li>

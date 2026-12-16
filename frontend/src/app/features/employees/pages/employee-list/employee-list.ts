@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { EmployeeFormModal } from '../../components/employee-form-modal/employee-form-modal';
@@ -10,6 +10,7 @@ import { AuthService } from '../../../../core/services/auth';
 // Employees (admins): everyone who can log in to the store. Tap someone to change their details, set a
 // new password (when they forgot it and have no email), or turn their login off when they leave.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-employee-list',
   imports: [DatePipe, RouterLink, EmployeeFormModal, EmployeeEditModal],
   templateUrl: './employee-list.html',

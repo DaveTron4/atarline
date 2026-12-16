@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SubscriptionService } from '../../../../core/services/subscription';
 import { BillPaymentService } from '../../../../core/services/bill-payment';
@@ -8,6 +8,7 @@ import { apiError } from '../../../utils/format';
 
 // Add or edit a customer's carrier account (the bill the store pays for them).
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-subscription-form-modal',
   imports: [ReactiveFormsModule],
   templateUrl: './subscription-form-modal.html',

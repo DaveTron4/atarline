@@ -9,13 +9,13 @@
         <a routerLink="/import" [queryParams]="{ type: 'customers' }" class="btn-outline">Import from spreadsheet</a>
       }
       <button type="button" class="btn-primary-action" (click)="openCreateModal()">
-        <lucide-icon name="plus" [size]="20" />Add customer
+        <svg lucideIcon="plus" [size]="20" />Add customer
       </button>
     </div>
   </header>
 
   <div class="relative">
-    <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted" aria-hidden="true"><lucide-icon name="search" [size]="20" /></span>
+    <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted" aria-hidden="true"><svg lucideIcon="search" [size]="20" /></span>
     <input type="search" placeholder="Search by name, phone or email" aria-label="Search customers" class="w-full !pl-12 text-lg"
            (input)="updateSearch($event)" />
   </div>

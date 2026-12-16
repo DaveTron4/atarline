@@ -1,7 +1,8 @@
-import { Component, Input, computed, signal } from '@angular/core';
+import { Component, Input, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 
 // The store's logo. Until stores can upload one, a placeholder: the store's initials on its primary color.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-store-mark',
   template: `
     <span

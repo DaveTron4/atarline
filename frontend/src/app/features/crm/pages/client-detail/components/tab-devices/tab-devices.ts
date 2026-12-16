@@ -1,12 +1,14 @@
-import { Component, Input, OnChanges, SimpleChanges, inject, signal } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Client } from '../../../../../../shared/models/client.interface';
 import { Device } from '../../../../../../shared/models/device.interface';
 import { DeviceService } from '../../../../../../core/services/device';
+import { AuthService } from '../../../../../../core/services/auth';
 import { DeviceFormModal } from '../../../../../../shared/components/device-form-modal/device-form-modal';
 import { RepairFormModal } from '../../../../../../shared/components/repair-form-modal/repair-form-modal';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tab-devices',
   imports: [CommonModule, DeviceFormModal, RepairFormModal],
   templateUrl: './tab-devices.html',
@@ -16,6 +18,9 @@ export class TabDevices implements OnChanges {
   @Input() client: Client | null = null;
 
   private deviceService = inject(DeviceService);
+  private auth = inject(AuthService);
+  /** Only admins delete devices (staff add and edit them) */
+  isAdmin = computed(() => ['admin', 'superadmin'].includes(this.auth.currentUser()?.role ?? ''));
   devices = signal<Device[]>([]);
   loading = signal(false);
   error = signal<string | null>(null);

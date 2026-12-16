@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -18,6 +18,7 @@ type View = 'payments' | 'due' | 'report' | 'setup';
 
 // Carrier bill payments: the day's payments, accounts due, the commission report and setup.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-bills',
   imports: [DatePipe, RouterLink, BillPaymentModal, CommissionReportView, BillSetup],
   templateUrl: './bills.html',

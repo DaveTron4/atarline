@@ -1,12 +1,12 @@
 <header class="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface px-3 sm:px-5">
   <button type="button" class="icon-btn lg:hidden" aria-label="Open menu" (click)="openMenu.emit()">
-    <lucide-icon name="menu" class="h-5 w-5" aria-hidden="true"></lucide-icon>
+    <svg lucideIcon="menu" class="h-5 w-5" aria-hidden="true"></svg>
   </button>
 
   <!-- Search -->
   <div class="relative min-w-0 flex-1 max-w-xl">
     <label class="sr-only" for="app-search">Search customers, repairs and products</label>
-    <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted" aria-hidden="true"><lucide-icon name="search" [size]="20" /></span>
+    <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted" aria-hidden="true"><svg lucideIcon="search" [size]="20" /></span>
     <input id="app-search" type="search" autocomplete="off" role="combobox" aria-controls="app-search-results"
       [attr.aria-expanded]="searchOpen() && query().length >= 2"
       class="w-full !rounded-full !border-transparent !bg-surface-3 !pl-11 focus:!border-primary"
@@ -39,7 +39,7 @@
     <button type="button" class="icon-btn" (click)="theme.toggle()"
       [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
       [attr.title]="theme.isDark() ? 'Light mode' : 'Dark mode'">
-      <lucide-icon [name]="theme.isDark() ? 'sun' : 'moon'" class="h-5 w-5" aria-hidden="true"></lucide-icon>
+      <svg [lucideIcon]="theme.isDark() ? 'sun' : 'moon'" class="h-5 w-5" aria-hidden="true"></svg>
     </button>
 
     <div class="relative">
@@ -62,16 +62,16 @@
                 [class.bg-primary-light]="theme.mode() === m.v" [class.text-primary-ink]="theme.mode() === m.v"
                 [class.text-ink-2]="theme.mode() !== m.v" [class.hover:bg-surface-2]="theme.mode() !== m.v"
                 [attr.aria-pressed]="theme.mode() === m.v" (click)="setTheme($any(m.v))">
-                <lucide-icon [name]="m.i" class="h-5 w-5" aria-hidden="true"></lucide-icon>{{ m.l }}
+                <svg [lucideIcon]="m.i" class="h-5 w-5" aria-hidden="true"></svg>{{ m.l }}
               </button>
             }
           </div>
           <div class="border-t border-line pt-1">
             <button type="button" class="menu-item" role="menuitem" (click)="openAccount()">
-              <lucide-icon name="key-round" class="h-5 w-5 text-muted" aria-hidden="true"></lucide-icon> My account and password
+              <svg lucideIcon="key-round" class="h-5 w-5 text-muted" aria-hidden="true"></svg> My account and password
             </button>
             <button type="button" class="menu-item" role="menuitem" (click)="logout()">
-              <lucide-icon name="log-out" class="h-5 w-5 text-muted" aria-hidden="true"></lucide-icon> Log out
+              <svg lucideIcon="log-out" class="h-5 w-5 text-muted" aria-hidden="true"></svg> Log out
             </button>
           </div>
         </div>

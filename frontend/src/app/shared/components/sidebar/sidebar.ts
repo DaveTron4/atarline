@@ -1,9 +1,6 @@
-import { Component, EventEmitter, Output, computed, inject } from '@angular/core';
+import { Component, EventEmitter, Output, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import {
-  LucideAngularModule, LUCIDE_ICONS, LucideIconProvider,
-  House, ShoppingCart, Calculator, Package, Users, Wrench, Receipt, Bell, UserCog, Settings, X,
-} from 'lucide-angular';
+import { LucideDynamicIcon, provideLucideIcons, LucideHouse, LucideShoppingCart, LucideCalculator, LucidePackage, LucideUsers, LucideWrench, LucideReceipt, LucideBell, LucideUserCog, LucideSettings, LucideX } from '@lucide/angular';
 
 import { AuthService } from '../../../core/services/auth';
 import { PlanService } from '../../../core/services/plan';
@@ -16,15 +13,12 @@ type NavGroup = { label: string | null; items: NavItem[] };
 // The main menu: always shows names next to icons, grouped by what people do.
 // On phones and tablets it opens as a drawer from the top bar's menu button.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, LucideAngularModule, StoreMark],
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, StoreMark],
   templateUrl: './sidebar.html',
   providers: [
-    {
-      provide: LUCIDE_ICONS,
-      multi: true,
-      useValue: new LucideIconProvider({ House, ShoppingCart, Calculator, Package, Users, Wrench, Receipt, Bell, UserCog, Settings, X }),
-    },
+    provideLucideIcons(LucideHouse, LucideShoppingCart, LucideCalculator, LucidePackage, LucideUsers, LucideWrench, LucideReceipt, LucideBell, LucideUserCog, LucideSettings, LucideX),
   ],
 })
 export class Sidebar {

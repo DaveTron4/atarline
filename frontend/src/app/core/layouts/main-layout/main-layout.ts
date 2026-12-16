@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { Sidebar } from '../../../shared/components/sidebar/sidebar';
@@ -7,6 +7,7 @@ import { PlanService } from '../../services/plan';
 
 // Logged-in screens: menu on the left (a drawer on phones and tablets), top bar, and the page.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-main-layout',
   imports: [Sidebar, Header, RouterOutlet],
   templateUrl: './main-layout.html',

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth';
 import { StoreMark } from '../../../../shared/components/store-mark/store-mark';
@@ -7,6 +7,7 @@ import { StoreMark } from '../../../../shared/components/store-mark/store-mark';
 // The answer never says whether the login exists or has an email, so it can't be used to find accounts;
 // instead it explains both cases, including what to do without an email (ask an admin).
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-forgot-password',
   imports: [RouterLink, StoreMark],
   template: `

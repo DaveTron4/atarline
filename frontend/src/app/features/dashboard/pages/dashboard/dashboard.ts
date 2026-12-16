@@ -1,9 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  LucideAngularModule, LUCIDE_ICONS, LucideIconProvider,
-  ShoppingCart, Wrench, Receipt, UserPlus, Package, Phone, ChevronRight, TrendingUp, TrendingDown, Minus, RefreshCw, CircleCheck, Table, ChartColumn,
-} from 'lucide-angular';
+import { LucideDynamicIcon, provideLucideIcons, LucideShoppingCart, LucideWrench, LucideReceipt, LucideUserPlus, LucidePackage, LucidePhone, LucideChevronRight, LucideTrendingUp, LucideTrendingDown, LucideMinus, LucideRefreshCw, LucideCircleCheck, LucideTable, LucideChartColumn } from '@lucide/angular';
 
 import { AuthService } from '../../../../core/services/auth';
 import { DashboardService } from '../../../../core/services/dashboard';
@@ -17,17 +14,12 @@ type Trend = { text: string; dir: 'up' | 'down' | 'same' } | null;
 // Home: the answers someone at the counter needs first. How today is going, who is waiting on us,
 // who to call about a bill, and what to reorder. Every card opens the page where the work is done.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-dashboard',
-  imports: [RouterLink, LucideAngularModule, DayColumns],
+  imports: [RouterLink, LucideDynamicIcon, DayColumns],
   templateUrl: './dashboard.html',
   providers: [
-    {
-      provide: LUCIDE_ICONS,
-      multi: true,
-      useValue: new LucideIconProvider({
-        ShoppingCart, Wrench, Receipt, UserPlus, Package, Phone, ChevronRight, TrendingUp, TrendingDown, Minus, RefreshCw, CircleCheck, Table, ChartColumn,
-      }),
-    },
+    provideLucideIcons(LucideShoppingCart, LucideWrench, LucideReceipt, LucideUserPlus, LucidePackage, LucidePhone, LucideChevronRight, LucideTrendingUp, LucideTrendingDown, LucideMinus, LucideRefreshCw, LucideCircleCheck, LucideTable, LucideChartColumn),
   ],
 })
 export class Dashboard {

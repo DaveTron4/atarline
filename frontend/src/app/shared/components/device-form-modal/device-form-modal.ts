@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DeviceService } from '../../../core/services/device';
@@ -9,6 +9,7 @@ import {
 } from '../../models/device.interface';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-device-form-modal',
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './device-form-modal.html',

@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider, Download, Upload, ClipboardPaste, X } from 'lucide-angular';
+import { LucideDynamicIcon, provideLucideIcons, LucideDownload, LucideUpload, LucideClipboardPaste, LucideX } from '@lucide/angular';
 import { ImportResult, ImportService, MAX_IMPORT_ROWS } from '../../../../core/services/import';
 import {
   ImportKind, Sheet, fieldsFor, guessMapping, missingFields, parseSheet, templateCsv, toApiRows,
@@ -23,9 +23,10 @@ const SHOWN_ROWS = 200;
 // Import (admins): bring in a store's products, or its customers and their bill-pay accounts, from a
 // spreadsheet. Read the file → match its columns → preview exactly what will happen → import.
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-import',
-  imports: [RouterLink, LucideAngularModule],
-  providers: [{ provide: LUCIDE_ICONS, multi: true, useValue: new LucideIconProvider({ Download, Upload, ClipboardPaste, X }) }],
+  imports: [RouterLink, LucideDynamicIcon],
+  providers: [provideLucideIcons(LucideDownload, LucideUpload, LucideClipboardPaste, LucideX)],
   template: `
     <div class="page max-w-5xl">
       <header>
@@ -83,14 +84,14 @@ const SHOWN_ROWS = 200;
           @if (!sheet()) {
             <div class="flex flex-wrap gap-2">
               <label class="btn-primary-action cursor-pointer">
-                <lucide-icon name="upload" [size]="18" />Choose a CSV file
+                <svg lucideIcon="upload" [size]="18" />Choose a CSV file
                 <input type="file" class="sr-only" accept=".csv,.tsv,.txt,text/csv,.xlsx,.xls" (change)="onFile($event)" />
               </label>
               <button type="button" class="btn-outline" (click)="pasting.set(!pasting())" [attr.aria-expanded]="pasting()">
-                <lucide-icon name="clipboard-paste" [size]="18" />Paste from Excel
+                <svg lucideIcon="clipboard-paste" [size]="18" />Paste from Excel
               </button>
               <button type="button" class="btn-quiet" (click)="downloadTemplate()">
-                <lucide-icon name="download" [size]="18" />Download a template
+                <svg lucideIcon="download" [size]="18" />Download a template
               </button>
             </div>
             <p class="mt-3 text-sm text-muted">From Excel: File → Save a copy → CSV. Or select the cells, including the column names, copy them and paste them here.</p>
@@ -103,7 +104,7 @@ const SHOWN_ROWS = 200;
           } @else {
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-surface-2 px-4 py-3">
               <p class="text-ink"><span class="font-semibold">{{ source() }}</span> <span class="ms-1 text-muted">· {{ sheet()!.rows.length }} rows, {{ sheet()!.headers.length }} columns</span></p>
-              <button type="button" class="btn-quiet" (click)="startOver()"><lucide-icon name="x" [size]="18" />Use a different file</button>
+              <button type="button" class="btn-quiet" (click)="startOver()"><svg lucideIcon="x" [size]="18" />Use a different file</button>
             </div>
           }
           @if (fileError()) { <div class="alert-error mt-4" role="alert">{{ fileError() }}</div> }

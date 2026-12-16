@@ -1,4 +1,4 @@
-import { Component, DestroyRef, EventEmitter, Input, Output, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, Output, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Subject, catchError, debounceTime, distinctUntilChanged, forkJoin, of, switchMap } from 'rxjs';
@@ -28,6 +28,7 @@ const readLastServices = (): Record<string, number> => {
 //   2. Amount (pre-filled from the plan), the store's fee, how the customer paid, where it was sent,
 //      and the carrier's confirmation number (can be added later).
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-bill-payment-modal',
   imports: [ReactiveFormsModule],
   templateUrl: './bill-payment-modal.html',
