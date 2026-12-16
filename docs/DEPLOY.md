@@ -53,7 +53,8 @@ Check Render's pricing page for current prices. The free plans don't work here: 
 4. Paste the key into `DATA_ENCRYPTION_KEY` when asked, then **Apply**. Render generates `JWT_SECRET`
    and `SUPER_ADMIN_SECRET` itself.
 5. The first deploy takes a few minutes. When it's live, the app is at
-   `https://tether-XXXX.onrender.com` (shown at the top of the service page).
+   `https://tether-XXXX.onrender.com` (shown at the top of the service page), and at
+   `https://app.atarline.com` once step 5 is done.
 
 ### 3. Create the store
 
@@ -72,7 +73,7 @@ username and password, then add staff under Employees and set up tax, payment ty
 Reminders stay off until this is done. Everything else works without it.
 
 1. You need a domain you own (Atarline uses `atarline.com`). Create an account at resend.com and
-   **add the domain**. Resend shows DNS records (SPF, DKIM): add them where the domain is registered and
+   **add the domain**. Resend shows DNS records (SPF, DKIM): add them in Cloudflare (see step 5) and
    wait until Resend shows the domain as verified. Without this, reminder emails land in spam.
 2. Resend → **API Keys → Create** (permission: sending access).
 3. Render → `tether` → **Environment**, add:
@@ -82,15 +83,47 @@ Reminders stay off until this is done. Everything else works without it.
    | `SMTP_HOST` | `smtp.resend.com` |
    | `SMTP_PASS` | the Resend API key |
    | `EMAIL_FROM` | `reminders@atarline.com` (on the verified domain) |
-   | `APP_URL` | the app's address: `https://app.atarline.com` once step 5 is done, until then `https://tether-XXXX.onrender.com` (used in unsubscribe links) |
+   | `APP_URL` | `https://app.atarline.com`, already set (used in unsubscribe links) |
 
    `SMTP_PORT`, `SMTP_SECURE` and `SMTP_USER` are already set by `render.yaml`. Saving restarts the app.
 4. In the app, send a test reminder to your own email from Reminders.
 
-### 5. Your own address (optional)
+### 5. Your own address: app.atarline.com
 
-Render → `tether` → **Settings → Custom Domains** → add `app.atarline.com` and create the DNS
-record it shows. Render adds the HTTPS certificate. Then update `APP_URL`.
+Done: the app is at `https://app.atarline.com`. The domain `atarline.com` is registered at Cloudflare,
+and its DNS is managed there. To set it up again, or to move the app to another address:
+
+1. Render → `tether` → **Settings → Custom Domains** → **Add Custom Domain** → `app.atarline.com`.
+   Render shows a **CNAME target**: the service's `….onrender.com` address.
+2. Cloudflare → `atarline.com` → **DNS → Records → Add record**:
+
+   | Type | Name | Target | Proxy status |
+   |---|---|---|---|
+   | `CNAME` | `app` | the `….onrender.com` address from Render | **DNS only** (gray cloud) |
+
+   Keep the proxy off: Render makes and renews the HTTPS certificate itself, and the Cloudflare proxy can
+   get in the way of that.
+3. Render → **Verify** next to the domain. It can take from a few minutes to an hour; Render then adds
+   the HTTPS certificate.
+4. Render → `tether` → **Environment** → `APP_URL` = `https://app.atarline.com` (already set). Links in
+   emails, such as unsubscribe links, use it.
+
+The `….onrender.com` address keeps working too.
+
+**Planned addresses** (not set up yet):
+
+| Address | Will go to |
+|---|---|
+| `www.atarline.com` | The landing page, once there is one. Its host (Cloudflare Pages, Framer, Webflow, Vercel...) says which DNS record to add for `www`. |
+| `atarline.com` | A Cloudflare **Redirect Rule** to `https://www.atarline.com` (301). A redirect needs a proxied DNS record to answer on: an `A` record for `@` to `192.0.2.1` (a placeholder address that goes nowhere) with the proxy **on**. |
+
+Until then, `atarline.com` and `www.atarline.com` don't load anything. If they're needed before the
+landing page exists, point both at the app the same way, with a **302** (temporary) redirect to
+`https://app.atarline.com`. Browsers remember a 301, and would keep sending people to the app after the
+landing page is up.
+
+**Email records** for reminders (step 4): add each DNS record Resend shows for `atarline.com` in
+Cloudflare exactly as shown. Email records are always **DNS only**.
 
 ### 6. Error alerts (Sentry)
 
@@ -160,5 +193,7 @@ npm run test:smoke
 
 ## Not set up yet
 
+- **The landing page** at `www.atarline.com`, with `atarline.com` redirecting to it. See step 5.
+- **Email reminders** through Resend. See step 4.
 - **A staging copy** for trying changes before they reach the store. It would be a second service and
   database in `render.yaml` that deploys from a `staging` branch (about another $13/month).
