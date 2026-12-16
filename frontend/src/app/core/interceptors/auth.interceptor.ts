@@ -7,7 +7,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   
   // Get token from localStorage
-  const token = localStorage.getItem('tether_token');
+  const token = localStorage.getItem('atarline_token');
   
   // Clone request and add auth header if token exists
   const authReq = token

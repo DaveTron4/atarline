@@ -2,7 +2,7 @@
 // Reading a spreadsheet in the browser
 // ==========================================
 // A CSV file, or cells copied from Excel / Google Sheets and pasted (which arrive tab-separated).
-// The first row is the column names. Matching columns to Tether's fields is a guess the person can fix.
+// The first row is the column names. Matching columns to Atarline's fields is a guess the person can fix.
 
 export type ImportKind = 'products' | 'customers';
 
@@ -22,7 +22,7 @@ export type FieldDef = {
 export const PRODUCT_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true, synonyms: ['name', 'product', 'productname', 'item', 'itemname', 'description', 'title', 'model'] },
   { key: 'price', label: 'Price', required: true, hint: 'What the customer pays', synonyms: ['price', 'retail', 'retailprice', 'sellprice', 'saleprice', 'sellingprice', 'msrp', 'unitprice'] },
-  { key: 'barcode', label: 'Barcode', hint: 'UPC or SKU. Blank: Tether makes one', synonyms: ['barcode', 'upc', 'sku', 'ean', 'code', 'itemcode', 'productcode', 'upccode'] },
+  { key: 'barcode', label: 'Barcode', hint: 'UPC or SKU. Blank: Atarline makes one', synonyms: ['barcode', 'upc', 'sku', 'ean', 'code', 'itemcode', 'productcode', 'upccode'] },
   { key: 'category', label: 'Category', synonyms: ['category', 'type', 'department', 'group', 'productcategory'] },
   { key: 'cost', label: 'Cost', hint: 'What the store paid', synonyms: ['cost', 'unitcost', 'costprice', 'wholesale', 'purchaseprice', 'ourcost'] },
   { key: 'stock_quantity', label: 'Quantity in stock', synonyms: ['qty', 'quantity', 'stock', 'onhand', 'qtyonhand', 'instock', 'count', 'inventory', 'stockquantity', 'units'] },

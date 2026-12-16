@@ -25,8 +25,8 @@ const check = (label, cond, detail) => {
   if (!cond) { failures++; console.log('      ', JSON.stringify(detail).slice(0, 600)); }
 };
 
-const admin = call(await login('tetherAdmin', 'tether'));
-const staff = call(await login('tetherEmployee', 'tether'));
+const admin = call(await login('atarlineAdmin', 'atarline'));
+const staff = call(await login('atarlineEmployee', 'atarline'));
 
 check('needs a login', (await call(null)('GET', '/dashboard')).status === 401);
 

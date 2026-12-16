@@ -15,7 +15,7 @@ import { environment } from '../../environments/environment';
 //   "Failed to fetch dynamically imported module". The page reloads once to get the new version.
 
 const MAX_REPORTS = 10;
-const RELOAD_KEY = 'tether_reloaded_for_update';
+const RELOAD_KEY = 'atarline_reloaded_for_update';
 
 const CHUNK_ERRORS = [
   'Failed to fetch dynamically imported module', // Chrome
@@ -51,7 +51,7 @@ export class ReportingErrorHandler implements ErrorHandler {
     if (this.sent.size >= MAX_REPORTS || this.sent.has(message)) return;
     this.sent.add(message);
 
-    const token = localStorage.getItem('tether_token');
+    const token = localStorage.getItem('atarline_token');
     // fetch, not HttpClient: the error might be in HttpClient or an interceptor
     fetch(`${environment.apiUrl}/client-errors`, {
       method: 'POST',

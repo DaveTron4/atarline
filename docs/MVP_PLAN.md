@@ -1,12 +1,12 @@
-# Tether MVP Plan
+# Atarline MVP Plan
 
-Tether is a multi-tenant SaaS for independent cell phone stores. The first store using it is a
+Atarline is a multi-tenant SaaS for independent cell phone stores. The first store using it is a
 family-owned phone and repair store that also takes carrier bill payments. Its experience is the base
 knowledge for the design, but **every store-specific behaviour is a store setting, not hard-coded**.
 
 ## Goal
 
-Get the first store running on Tether day to day, then use its feedback to shape the product before
+Get the first store running on Atarline day to day, then use its feedback to shape the product before
 selling it to other stores.
 
 ## Design rules
@@ -16,7 +16,7 @@ selling it to other stores.
 2. **Two layers decide what a store sees.** The subscription **plan** decides what a store is allowed to use
    (`backend/src/config/plans.ts`). The store's own **settings** decide what it actually shows
    (`store_settings.enabled_modules`).
-3. **Keep the store's card terminal.** Tether records how a customer paid ("Card (Square)", "Cash"...).
+3. **Keep the store's card terminal.** Atarline records how a customer paid ("Card (Square)", "Cash"...).
    Card payments run on the store's existing terminal. Built-in card processing (Stripe Terminal) is post-MVP.
 4. **Money is counted honestly.** Carrier bill money collected at the counter is not store revenue; the
    commission is earned later. Reports keep store revenue, carrier money and expected commission apart.
@@ -224,7 +224,7 @@ some days, and the email service account itself (set up with the deploy in step 
   everything but phones) or later from Inventory or the label dialog. Admins only.
 - Label printing: pick products in Inventory (or "Labels" on a row), choose how many of each, print on a
   2" x 1" or 2.25" x 1.25" roll or Avery 5160 sheets (skipping labels already used). Name, price and
-  barcode; existing barcodes print as EAN-13, UPC-A or Code 128. After adding stock, Tether offers to
+  barcode; existing barcodes print as EAN-13, UPC-A or Code 128. After adding stock, Atarline offers to
   print labels for it.
 - API checks: `test/api/barcodes.api.mjs`.
 

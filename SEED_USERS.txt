@@ -6,7 +6,7 @@ At login, type the Store ID first (it is remembered on that device).
 Store ID    Username            Role
 --------    -----------         -----------
 system      David               superadmin
-tether      tetherAdmin         admin
-tether      tetherEmployee      employee
+atarline    atarlineAdmin       admin
+atarline    atarlineEmployee    employee
 quickfix    qfAdmin             admin
 quickfix    qfEmployee          employee

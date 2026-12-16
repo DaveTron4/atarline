@@ -74,9 +74,9 @@ const SHOWN_ROWS = 200;
           <h2 id="file-title" class="step-title"><span class="step-number">1</span>Add your spreadsheet</h2>
           <p class="mb-4 text-sm text-muted">
             @if (kind() === 'products') {
-              One product per row. Name and price are needed; everything else is optional. Products already in Tether (same barcode, or same name) are skipped.
+              One product per row. Name and price are needed; everything else is optional. Products already in Atarline (same barcode, or same name) are skipped.
             } @else {
-              One customer per row. A customer with several carrier accounts can be on several rows with the same phone number. Customers already in Tether (same phone or email) aren't added twice.
+              One customer per row. A customer with several carrier accounts can be on several rows with the same phone number. Customers already in Atarline (same phone or email) aren't added twice.
             }
           </p>
 
@@ -113,7 +113,7 @@ const SHOWN_ROWS = 200;
           <!-- ===== 2. Columns ===== -->
           <section class="panel" aria-labelledby="cols-title">
             <h2 id="cols-title" class="step-title"><span class="step-number">2</span>Match the columns</h2>
-            <p class="mb-4 text-sm text-muted">Tether guessed what each column is. Fix any that are wrong, and choose "Don't import" for columns you don't need.</p>
+            <p class="mb-4 text-sm text-muted">Atarline guessed what each column is. Fix any that are wrong, and choose "Don't import" for columns you don't need.</p>
             <div class="overflow-x-auto rounded-[10px] border border-line">
               <table class="data-table">
                 <thead><tr><th scope="col">Your column</th><th scope="col" class="hidden sm:table-cell">First row</th><th scope="col">Goes into</th></tr></thead>
@@ -146,7 +146,7 @@ const SHOWN_ROWS = 200;
                 </label>
                 <label class="flex items-start gap-3 text-ink">
                   <input type="checkbox" class="mt-0.5" [checked]="updateExisting()" (change)="setOption(updateExisting, $any($event.target).checked)" />
-                  <span>Update products that are already in Tether
+                  <span>Update products that are already in Atarline
                     <span class="block text-sm text-muted">Their name, price, cost, category and tax change to the spreadsheet's. Stock never changes: receive stock in Inventory.</span></span>
                 </label>
               </div>
@@ -306,7 +306,7 @@ export class ImportPage {
     const blob = new Blob([templateCsv(this.kind())], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = this.kind() === 'products' ? 'tether-products-template.csv' : 'tether-customers-template.csv';
+    a.download = this.kind() === 'products' ? 'atarline-products-template.csv' : 'atarline-customers-template.csv';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -440,7 +440,7 @@ export class ImportPage {
     const parts: string[] = [];
     if (c.counts.new) parts.push(`${c.counts.new} new`);
     if (c.counts.updated) parts.push(`${c.counts.updated} ${this.kind() === 'products' ? 'updated' : 'existing customers get an account'}`);
-    if (c.counts.skipped) parts.push(`${c.counts.skipped} already in Tether`);
+    if (c.counts.skipped) parts.push(`${c.counts.skipped} already in Atarline`);
     if (c.counts.error) parts.push(`${c.counts.error} with a problem`);
     return `Of ${c.rows.length} rows: ${parts.join(', ')}. Nothing has been saved yet.`;
   }
@@ -454,7 +454,7 @@ export class ImportPage {
     const parts: string[] = [];
     if (d.counts.new) parts.push(`${d.counts.new} ${this.noun(d.counts.new)} added`);
     if (d.counts.updated) parts.push(`${d.counts.updated} ${this.kind() === 'products' ? 'updated' : 'existing customers got an account'}`);
-    if (d.counts.skipped) parts.push(`${d.counts.skipped} already in Tether and left as they were`);
+    if (d.counts.skipped) parts.push(`${d.counts.skipped} already in Atarline and left as they were`);
     if (d.counts.error) parts.push(`${d.counts.error} not imported because of a problem`);
     return parts.join(', ') + '.';
   }

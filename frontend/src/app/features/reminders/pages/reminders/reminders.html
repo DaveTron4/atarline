@@ -216,7 +216,7 @@
         <label class="field max-w-md">Customer replies go to
           <input type="email" [value]="replyTo()" (input)="replyTo.set($any($event.target).value)" [placeholder]="storeEmail() || 'you@yourstore.com'" />
         </label>
-        <p class="text-xs text-gray-500">Emails come from Tether with your store's name. Leave empty to use your store's email{{ storeEmail() ? ' (' + storeEmail() + ')' : '' }}.</p>
+        <p class="text-xs text-gray-500">Emails come from Atarline with your store's name. Leave empty to use your store's email{{ storeEmail() ? ' (' + storeEmail() + ')' : '' }}.</p>
       </fieldset>
 
       <fieldset class="space-y-3">

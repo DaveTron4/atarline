@@ -33,11 +33,11 @@ interface CartLine {
   maxQuantity: number | null; // stock on hand for counted products
 }
 
-const PRINT_KEY = 'tether_print_sale_receipt';
+const PRINT_KEY = 'atarline_print_sale_receipt';
 const toCents = (v: string | number | null | undefined) => Math.round(Number(v ?? 0) * 100);
 
 // The register: scan phones by IMEI and products by barcode, take repair payments, and record the sale.
-// Card payments are run on the store's own card terminal; Tether records the method.
+// Card payments are run on the store's own card terminal; Atarline records the method.
 @Component({
   selector: 'app-checkout',
   imports: [DatePipe, RouterLink, SaleDetailModal],

@@ -1,5 +1,5 @@
 -- 002: MVP foundation
---  * billing_exempt: stores that use Tether for free (pilot / comped stores).
+--  * billing_exempt: stores that use Atarline for free (pilot / comped stores).
 --    Stripe webhooks never change these stores, and the subscription check always lets them in.
 --  * store_settings: per-store configuration, so behaviour comes from settings
 --    instead of being hard-coded for one store.

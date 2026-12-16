@@ -1,4 +1,4 @@
-# 🔗 Tether
+# 🔗 Atarline
 
 > A multi-tenant B2B SaaS platform for independent cell phone repair shops — CRM, inventory, repairs, subscriptions, and POS in one system.
 
@@ -13,7 +13,7 @@
 
 ## 📋 About
 
-Tether is a multi-tenant B2B SaaS application built for independent cell phone repair shops. Each store (tenant) gets its own isolated data, custom branding via URL subdomain, and a full suite of business tools — all served from a single codebase.
+Atarline is a multi-tenant B2B SaaS application built for independent cell phone repair shops. Each store (tenant) gets its own isolated data, custom branding via URL subdomain, and a full suite of business tools — all served from a single codebase.
 
 - 🏪 **Multi-Tenant Architecture** — Strict data isolation per store with UUID-based tenant IDs
 - 🎨 **Dynamic White-Labeling** — Custom logo, colors, and branding per subdomain
@@ -352,7 +352,7 @@ steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
    npm run db:reset
    ```
    This wipes the database, runs every migration in `backend/migrations/`, and adds test data.
-   Logins are in `SEED_USERS.txt` (Store ID `tether`, user `tetherAdmin`, password = `ADMIN_PASSWORD`).
+   Logins are in `SEED_USERS.txt` (Store ID `atarline`, user `atarlineAdmin`, password = `ADMIN_PASSWORD`).
 
 6. **Run the Application**
 

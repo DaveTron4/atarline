@@ -102,7 +102,7 @@ export class EmployeeFormModal implements OnInit {
   }
 
   private loadTenants() {
-    const superAdminSecret = localStorage.getItem('tether_super_admin_secret') || '';
+    const superAdminSecret = localStorage.getItem('atarline_super_admin_secret') || '';
     this.http
       .get<Tenant[]>(`${environment.apiUrl}/tenants`, { headers: { 'x-super-admin-secret': superAdminSecret } })
       .subscribe({

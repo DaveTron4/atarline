@@ -4,7 +4,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ==========================================================================
-   Tether design tokens  (see docs/DESIGN.md)
+   Atarline design tokens  (see docs/DESIGN.md)
    --------------------------------------------------------------------------
    Every color comes from a CSS variable so that:
      * light and dark mode swap one set of values ([data-theme="dark"] on <html>)

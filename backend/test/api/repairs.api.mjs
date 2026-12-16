@@ -32,8 +32,8 @@ await fetch(`${A}/tenants/${qfTenant.id}`, {
   body: JSON.stringify({ subscription_tier: 'pro' }),
 });
 
-const emp = call(await login('tetherEmployee', 'tether'));
-const admin = call(await login('tetherAdmin', 'tether'));
+const emp = call(await login('atarlineEmployee', 'atarline'));
+const admin = call(await login('atarlineAdmin', 'atarline'));
 const qf = call(await login('qfAdmin', 'quickfix'));
 
 const products = (await emp('GET', '/products')).body;

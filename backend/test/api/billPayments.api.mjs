@@ -24,8 +24,8 @@ const check = (label, cond, detail) => {
 };
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 
-const emp = call(await login('tetherEmployee', 'tether'));
-const admin = call(await login('tetherAdmin', 'tether'));
+const emp = call(await login('atarlineEmployee', 'atarline'));
+const admin = call(await login('atarlineAdmin', 'atarline'));
 const qf = call(await login('qfAdmin', 'quickfix'));
 
 // --- Setup: carriers and payment services

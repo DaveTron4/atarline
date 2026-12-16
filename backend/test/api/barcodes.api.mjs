@@ -31,8 +31,8 @@ const ean13Ok = (code) => {
   return (10 - (sum % 10)) % 10 === Number(code[12]);
 };
 
-const admin = call(await login('tetherAdmin', 'tether'));
-const staff = call(await login('tetherEmployee', 'tether'));
+const admin = call(await login('atarlineAdmin', 'atarline'));
+const staff = call(await login('atarlineEmployee', 'atarline'));
 const other = call(await login('qfAdmin', 'quickfix'));
 const tag = Date.now().toString(36);
 
