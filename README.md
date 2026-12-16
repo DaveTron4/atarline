@@ -62,7 +62,7 @@ Atarline is a multi-tenant B2B SaaS application built for independent cell phone
 ## 🏗️ Project Structure
 
 ```
-tether/
+atarline/
 ├── docker-compose.yml
 ├── package.json
 ├── backend/
@@ -311,7 +311,7 @@ steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 1. **Clone the repository**
    ```bash
    git clone <your-repo-url>
-   cd tether
+   cd atarline
    ```
 
 2. **Install dependencies**

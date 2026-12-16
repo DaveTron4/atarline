@@ -48,7 +48,7 @@ Check Render's pricing page for current prices. The free plans don't work here: 
    ```
    **Save it in a password manager now.** It encrypts device passcodes and carrier PINs. If it's lost or
    changed, those can't be read again.
-3. Render → **New → Blueprint** → connect GitHub and pick the `tether` repository. Render reads
+3. Render → **New → Blueprint** → connect GitHub and pick the `atarline` repository. Render reads
    `render.yaml` and shows a web service `tether` and a database `tether-db`.
 4. Paste the key into `DATA_ENCRYPTION_KEY` when asked, then **Apply**. Render generates `JWT_SECRET`
    and `SUPER_ADMIN_SECRET` itself.
