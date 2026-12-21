@@ -70,7 +70,7 @@ const takePayment = inTransaction(async (db, actor, req) => {
     return { ticket: await repairs.getTicket(db, actor.tenantId, ticketId(req)), sale };
 }, 201);
 
-// POST /api/repairs/:id/refunds  { amount, payment_method, reason? }  (admins)
+// POST /api/repairs/:id/refunds  { amount, payment_method, reason? }  (needs a role permission: see the route)
 const refundPayment = inTransaction(async (db, actor, req) => {
     await repairs.refundPayment(db, actor, ticketId(req), req.body || {});
     return repairs.getTicket(db, actor.tenantId, ticketId(req));

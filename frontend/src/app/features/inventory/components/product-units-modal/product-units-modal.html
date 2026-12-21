@@ -97,7 +97,7 @@
             <button type="button" role="tab" class="tab-button" [class.active]="status() === s[0]" [attr.aria-selected]="status() === s[0]" (click)="showStatus($any(s[0]))">{{ s[1] }}</button>
           }
         </div>
-        @if (isAdmin() && !receiving() && !editing()) {
+        @if (can('inventory.stock') && !receiving() && !editing()) {
           <button type="button" class="btn-primary-action" (click)="startReceive()">+ Receive phones</button>
         }
       </div>
@@ -109,7 +109,7 @@
               <th class="px-3 py-2">IMEI / serial</th>
               <th class="px-3 py-2">Details</th>
               <th class="px-3 py-2 text-right">Price</th>
-              @if (isAdmin()) { <th class="px-3 py-2 text-right">Cost</th> }
+              @if (can('money.costs')) { <th class="px-3 py-2 text-right">Cost</th> }
               <th class="px-3 py-2">Status</th>
               <th class="px-3 py-2"></th>
             </tr>
@@ -128,7 +128,7 @@
                   }
                 </td>
                 <td class="px-3 py-2 text-right">{{ money(u.sale_price) }}</td>
-                @if (isAdmin()) { <td class="px-3 py-2 text-right text-gray-600"><app-cost [value]="u.cost" /></td> }
+                @if (can('money.costs')) { <td class="px-3 py-2 text-right text-gray-600"><app-cost [value]="u.cost" /></td> }
                 <td class="px-3 py-2">
                   @switch (u.status) {
                     @case ('in_stock') { <span class="status-badge border-green-200 bg-green-50 text-green-800">In stock</span>
@@ -140,7 +140,7 @@
                   }
                 </td>
                 <td class="px-3 py-2 text-right">
-                  @if (isAdmin() && u.status === 'in_stock') {
+                  @if (can('inventory.stock') && u.status === 'in_stock') {
                     <span class="inline-flex gap-3 whitespace-nowrap">
                       <button type="button" class="text-primary hover:underline" (click)="edit(u)">Edit</button>
                       <button type="button" class="text-red-700 hover:underline" (click)="remove(u)">Remove</button>
@@ -149,7 +149,7 @@
                 </td>
               </tr>
             } @empty {
-              <tr><td [attr.colspan]="isAdmin() ? 6 : 5" class="px-3 py-8 text-center text-gray-500">
+              <tr><td [attr.colspan]="can('money.costs') ? 6 : 5" class="px-3 py-8 text-center text-gray-500">
                 {{ loading() ? 'Loading…' : 'No phones here.' }}
               </td></tr>
             }

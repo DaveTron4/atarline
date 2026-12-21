@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import clientController from '../controllers/client.controller.js';
-import { isAdmin } from '../middleware/auth.middleware.js';
+import { requirePermission } from '../middleware/auth.middleware.js';
 import { requireLimit } from '../middleware/featureGate.middleware.js';
 import { requireNumericId } from '../utils/transaction.js';
 
@@ -21,15 +21,15 @@ router.get('/:id', clientController.getClientById);
 
 // Creates a new client (enforces plan limit)
 // Staff add and edit customers at the counter; only admins delete them
-router.post('/', requireLimit('maxClients') as any, clientController.createClient);
+router.post('/', requirePermission('customers.edit') as any, requireLimit('maxClients') as any, clientController.createClient);
 
 // Updates an existing client
-router.put('/:id', clientController.updateClient);
+router.put('/:id', requirePermission('customers.edit') as any, clientController.updateClient);
 
 // Records the customer's reminder consent (any staff member)
-router.patch('/:id/consent', clientController.updateConsent);
+router.patch('/:id/consent', requirePermission('customers.edit') as any, clientController.updateConsent);
 
 // Deletes a client
-router.delete('/:id', isAdmin as any, clientController.deleteClient);
+router.delete('/:id', requirePermission('customers.delete') as any, clientController.deleteClient);
 
 export default router;

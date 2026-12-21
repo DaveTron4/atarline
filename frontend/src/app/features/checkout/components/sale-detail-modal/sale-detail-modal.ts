@@ -1,3 +1,5 @@
+import { AuthService } from '../../../../core/services/auth';
+import type { Permission } from '../../../../core/permissions/permissions';
 import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -20,7 +22,8 @@ export class SaleDetailModal {
   private printService = inject(PrintService);
 
   saleId = input.required<number>();
-  isAdmin = input(false);
+  private auth = inject(AuthService);
+  can = (permission: Permission) => this.auth.can(permission);
   paymentMethods = input<string[]>(['Cash', 'Card']);
   refunded = output<SaleDetail>();
   close = output<void>();

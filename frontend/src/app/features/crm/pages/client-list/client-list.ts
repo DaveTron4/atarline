@@ -1,3 +1,4 @@
+import type { Permission } from '../../../../core/permissions/permissions';
 import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -28,7 +29,7 @@ export class ClientList implements OnInit{
 
   private clientService = inject(ClientService);
   private auth = inject(AuthService);
-  protected isAdmin = computed(() => ['admin', 'superadmin'].includes(this.auth.currentUser()?.role ?? ''));
+  can = (permission: Permission) => this.auth.can(permission);
 
   private rawClients = signal<Client[]>([]); 
 

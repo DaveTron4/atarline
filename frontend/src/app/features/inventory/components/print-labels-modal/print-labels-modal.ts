@@ -1,3 +1,5 @@
+import { AuthService } from '../../../../core/services/auth';
+import type { Permission } from '../../../../core/permissions/permissions';
 import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { PrintService, labelQuery } from '../../../../core/services/print';
 import { ProductService } from '../../../../core/services/product';
@@ -29,7 +31,8 @@ export class PrintLabelsModal {
   products = input.required<Product[]>();
   /** How many labels to start with, by product id (e.g. what was just received) */
   copies = input<Record<number, number>>({});
-  isAdmin = input(false);
+  private auth = inject(AuthService);
+  can = (permission: Permission) => this.auth.can(permission);
   /** A product got a barcode here */
   changed = output<Product>();
   close = output<void>();
@@ -89,7 +92,7 @@ export class PrintLabelsModal {
   }
 
   private save(change: { label_format?: LabelFormat; label_show_price?: boolean }) {
-    if (!this.isAdmin()) return;
+    if (!this.can('store.settings')) return;
     this.settingsService.update(change).subscribe({ error: () => undefined });
   }
 

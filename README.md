@@ -22,7 +22,7 @@ Atarline is a multi-tenant B2B SaaS application built for independent cell phone
 - 📦 **Inventory** — Product catalog with barcode support, stock levels, and JSONB properties
 - 💳 **POS & Sales** — Transactional checkout with sale items, stock deduction, and receipts
 - 📱 **Subscription Management** — Phone & WiFi plan tracking with payment history
-- 🔐 **Role-Based Access** — Superadmin → Admin → Employee hierarchy
+- 🔐 **Custom roles** — each store sets what each role can do (Owner, Manager, Cashier and Technician to start)
 - � **Stripe Billing** — Checkout, webhooks, billing portal, and tiered subscription plans
 - 🚪 **Feature Gating** — Module access and entity limits enforced per subscription tier
 - �🚀 **RESTful API** — Fully tenant-scoped Express API with JWT authentication
@@ -152,7 +152,7 @@ atarline/
 │           ├── app.routes.ts
 │           ├── core/
 │           │   ├── guards/
-│           │   │   ├── admin-guard.ts
+│           │   │   ├── permission-guard.ts
 │           │   │   ├── auth-guard.ts
 │           │   │   ├── feature-guard.ts
 │           │   │   ├── leave-guard.ts
@@ -225,48 +225,68 @@ atarline/
 
 ## 🔐 Authentication & Authorization
 
-### Role Hierarchy
-| Role | Capabilities |
+### Roles and permissions
+Each store decides what each login can do. A **role** is a name and a set of permissions; every login has one role.
+Stores start with four they can edit, delete or add to (Employees → Roles):
+
+| Role | Can do |
 |------|-------------|
-| **Superadmin** | Create/manage tenants, onboard tenant admins |
-| **Admin** | Full access within their tenant, register employees |
-| **Employee** (Staff) | The counter: checkout, repairs and their payments, bill payments, adding and editing customers, their devices and carrier accounts, closing the day (if the store allows it) |
+| **Owner** | Everything, always. Can't be changed or deleted, and a store always keeps at least one active Owner |
+| **Manager** | Everything except logins and roles, and billing |
+| **Cashier** | Check out, take and work on repairs, add and edit customers, take bill payments, close the day |
+| **Technician** | Take and work on repairs, add and edit customers |
 
-Admin only (the server answers 403 to staff, whatever the app shows; `test/api/roles.api.mjs` checks each one):
-logins, store settings, import, adding or changing products, prices and stock, refunds, voiding bill payments,
-carriers and payment services, the commission report, end-of-day history and changing a closed day, sending
-reminders, deleting customers and devices, and billing. What the store pays and earns (product and phone costs,
-repair parts cost and profit, carrier commissions) is never sent to staff: the server takes those fields out of every
-answer to a staff login (`withoutCosts` in `utils/transaction.ts`), not just the app's screens.
+The **superadmin** (Atarline itself) manages stores with the `x-super-admin-secret` header.
 
-**Cost PIN (admins, optional):** for a counter computer staff or customers can see. An admin sets a 4-8 digit PIN in
-My account (needs their password; stored as a bcrypt hash). With one, that admin's login gets no costs, commissions
-or profit, and the commission report is refused, until they type the PIN (the lock in the top bar or any "••••").
-`POST /api/auth/unlock-costs { pin }` answers a 15-minute unlock token, which the app sends as `X-Cost-Unlock`.
-It's signed with a separate key, so it can't log in, and changing or removing the PIN ends it. 5 wrong PINs in a
-row lock the PIN for 15 minutes. While locked, saves leave costs and commission rates as they are. Answers to a
-locked admin carry `X-Costs-Locked: 1`. API answers are never cached by the browser (`Cache-Control: no-store`).
-`test/api/costPin.api.mjs` checks all of this. Custom roles with per-store permissions are planned after
-the pilot.
+The permissions (`backend/src/config/permissions.ts`): check out, change prices at checkout, refund sales; work on
+repairs, refund repair payments; add and edit customers, delete customers; take bill payments, void them, set up
+carriers and payment services; add and edit products and prices, change stock and receive phones, import from a
+spreadsheet; see costs, profit and commissions; close the day, change a closed day, see totals and history; store
+settings, logins and roles, billing, send reminders. Looking things up is open to every login.
+
+The server checks the permission on every request (`requirePermission`), reading the role from the database each
+time, so a change to a role applies at once, to everyone who has it. What the store pays and earns (product and phone
+costs, repair parts cost and profit, carrier commissions) is only sent to roles with "See costs": the server takes
+those fields out of every other answer (`withoutCosts` in `utils/transaction.ts`), not just the app's screens.
+
+Safeguards, so a store can't lock itself out or someone give themselves more than they have:
+- Nobody changes their own role, and nobody takes "Logins and roles" away from their own role
+- You can only give out, make or change a role whose permissions your own role has, and you can't change the login
+  (password, turning it off) of someone whose role can do more than yours. So only Owners make Owners
+- A role that logins have can only be deleted by moving them to another role
+
+`users.role` is kept in step for older code and scripts: `admin` for Owners, `employee` for everyone else (a
+database trigger, migration 015). `test/api/customRoles.api.mjs` checks the presets, that a role allows what it
+lists and nothing else, that changes apply at once, and every safeguard; `test/api/roles.api.mjs` checks what the
+Cashier preset can't do.
+
+**Cost PIN (optional):** for a counter computer staff or customers can see. Someone whose role can see costs sets a
+4-8 digit PIN in My account (needs their password; stored as a bcrypt hash). With one, their login gets no costs,
+commissions or profit, and the commission report is refused, until they type the PIN (the lock in the top bar or any
+"••••"). `POST /api/auth/unlock-costs { pin }` answers a 15-minute unlock token, which the app sends as
+`X-Cost-Unlock`. It's signed with a separate key, so it can't log in, and changing or removing the PIN ends it.
+5 wrong PINs in a row lock the PIN for 15 minutes. While locked, saves leave costs and commission rates as they are.
+Locked answers carry `X-Costs-Locked: 1`. API answers are never cached by the browser (`Cache-Control: no-store`).
+`test/api/costPin.api.mjs` checks all of this.
 
 ### Keeping stores apart
 Every query is limited to the logged-in store (`tenant_id` comes from the signed login token, never from the
 request). `test/api/tenants.api.mjs` has one store try every route with another store's IDs (reading, changing,
 searching, and pointing its own new records at them) and checks that nothing is found and nothing changes. It also
 checks that forged or edited tokens are refused, and that a login's role is read from the database on each request,
-so an admin made staff loses admin rights at once.
+so a login moved to a smaller role loses those rights at once.
 
 ### Logging in
 Every login names its store with a **Store ID** (the tenant's `subdomain` value, e.g. `mainstreet`).
 Usernames are only unique within a store. The login page remembers the Store ID on each device.
 
 ### Flow
-1. **Superadmin** creates a new tenant and its first admin user (protected by `x-super-admin-secret` header), or a store is created with `npm run store:create`
-2. **Admin** logs in and registers employees for their tenant (protected by `verifyToken` + `isAdmin` middleware)
-3. **Employees** log in and work within their tenant's data (protected by `verifyToken` middleware)
+1. **Superadmin** creates a new tenant and its first Owner (protected by `x-super-admin-secret` header), or a store is created with `npm run store:create`
+2. **Owner** logs in, adds logins and sets up roles (protected by `verifyToken` + `requirePermission('store.logins')`)
+3. **Everyone else** logs in and works within their store's data, as far as their role allows
 4. No public registration — accounts are created by authorized users only
 5. **Forgot password:** "Forgot your password?" on the login page emails a link to the login's email. No email on
-   file: an admin sets a new password under Employees. The only admin is locked out: run
+   file: someone with "Logins and roles" sets a new password under Employees. The only Owner is locked out: run
    `npm run user:reset-password -- --store-id ... --username ...` (on Render: `user:reset-password:prod` in the Shell)
 
 ## 💳 Stripe Integration & Subscription Tiers
@@ -400,24 +420,30 @@ All data endpoints (except login and health) require a valid JWT token via `Auth
 
 ### Auth
 - `POST /api/auth/login` - User login (returns JWT). A turned-off login gets 403 (only after the right password)
-- `POST /api/auth/register` - Add a login (admins: `{ username, password, full_name, email?, role: employee | admin }`;
-  enforces the plan's employee limit)
+- `POST /api/auth/register` - Add a login ("Logins and roles": `{ username, password, full_name, email?, role_id }`;
+  no `role_id`: Cashier. The older `role: employee | admin` still works. Enforces the plan's employee limit)
 - `POST /api/auth/forgot-password` - `{ store_id, login }` (username or email). Emails a reset link that works once,
   for 1 hour. Always answers `{ ok: true }`, so it doesn't reveal which logins exist
 - `POST /api/auth/reset-password/check` - `{ token }`: which store and login a link is for
 - `POST /api/auth/reset-password` - `{ token, password }`
-- `GET /api/auth/me` - My login. `POST /api/auth/change-password` `{ current_password, new_password }` returns a
+- `GET /api/auth/me` - My login, with `role_name` and `permissions` (the login answer has `roleName` and `permissions` too). `POST /api/auth/change-password` `{ current_password, new_password }` returns a
   fresh token. `PUT /api/auth/me/email` `{ email, current_password }`
 
-Passwords are at least 8 characters. Any password change (reset, change, or set by an admin) logs that person out
+Passwords are at least 8 characters. Any password change (reset, change, or set under Employees) logs that person out
 on every other device: tokens issued before `users.password_changed_at` are refused.
 
-### Users (logins; admins)
-- `GET /api/users` - The store's logins (turned-off ones last, with `disabled_at`)
-- `PUT /api/users/:id` - `{ full_name, email, role }`. Admins can't change their own role
+### Users (logins; "Logins and roles")
+- `GET /api/users` - The store's logins with `role_id`, `role_name` and `is_owner` (turned-off ones last, with `disabled_at`)
+- `PUT /api/users/:id` - `{ full_name, email, role_id }`. Nobody changes their own role
 - `POST /api/users/:id/password` - `{ password }`: set a new password for someone who forgot theirs
 - `POST /api/users/:id/disable` and `/enable` - Turn a login off (they left) or back on. History stays.
-  A store always keeps at least one admin who can log in
+  A store always keeps at least one Owner who can log in
+
+### Roles ("Logins and roles")
+- `GET /api/roles` - `{ roles: [{ id, name, is_owner, permissions, user_count }], groups }` (`groups`: every permission, by area)
+- `POST /api/roles` - `{ name, permissions: [] }`
+- `PUT /api/roles/:id` - `{ name?, permissions? }`. Not the Owner role
+- `DELETE /api/roles/:id?move_to=` - `move_to`: the role its logins get (needed when anyone has it). Not the Owner role
 
 ### Stripe
 - `POST /api/stripe/checkout` - Create Stripe Checkout session (public)

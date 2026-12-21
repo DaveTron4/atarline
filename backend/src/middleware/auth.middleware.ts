@@ -6,11 +6,12 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { pool } from '../config/database.js';
 import { COST_UNLOCK_HEADER, isCostUnlockValid } from '../utils/costUnlock.js';
+import { permissionsFor, type Permission } from '../config/permissions.js';
 
 // The Token Verifier
 // Checks the token's signature, then that the login still works: it hasn't been turned off, and the
 // password hasn't changed since the token was issued (a reset logs out every other device).
-// The role comes from the database, not the token, so an admin made staff loses admin rights at once.
+// The role comes from the database, not the token, so a login moved to a smaller role loses those rights at once.
 export const verifyToken = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const rawAuthHeader = (req.get && req.get('authorization')) || req.headers['authorization'];
   const authHeader = typeof rawAuthHeader === 'string' ? rawAuthHeader : Array.isArray(rawAuthHeader) ? rawAuthHeader[0] : undefined;
@@ -40,7 +41,10 @@ export const verifyToken = async (req: AuthRequest, res: Response, next: NextFun
 
   try {
     const r = await pool.query(
-      'SELECT role, password_changed_at, disabled_at, cost_pin_hash IS NOT NULL AS has_cost_pin, cost_pin_set_at FROM users WHERE id = $1 AND tenant_id = $2',
+      `SELECT u.role, u.password_changed_at, u.disabled_at, u.cost_pin_hash IS NOT NULL AS has_cost_pin, u.cost_pin_set_at,
+              r.permissions, r.is_owner
+       FROM users u LEFT JOIN roles r ON r.id = u.role_id AND r.tenant_id = u.tenant_id
+       WHERE u.id = $1 AND u.tenant_id = $2`,
       [decoded.id, decoded.tenant_id]
     );
     const user = r.rows[0];
@@ -52,11 +56,13 @@ export const verifyToken = async (req: AuthRequest, res: Response, next: NextFun
       return res.status(401).json({ error: 'Your password was changed. Please log in again.' });
     }
     decoded.role = user.role;
-    // Costs: admins only, and an admin with a cost PIN only after typing it (X-Cost-Unlock)
-    const admin = user.role === 'admin' || user.role === 'superadmin';
-    decoded.costs_locked = admin && user.has_cost_pin
+    // What this login may do: its role's permissions (Owners and the superadmin: everything)
+    decoded.permissions = permissionsFor(user);
+    // Costs: logins allowed to see them, and only after typing the cost PIN if they set one (X-Cost-Unlock)
+    const seesCosts = decoded.permissions.includes('money.costs');
+    decoded.costs_locked = seesCosts && user.has_cost_pin
       && !isCostUnlockValid(req.headers[COST_UNLOCK_HEADER], decoded.id, decoded.tenant_id, user.cost_pin_set_at);
-    decoded.costs_visible = admin && !decoded.costs_locked;
+    decoded.costs_visible = seesCosts && !decoded.costs_locked;
     // Tells the app when its unlock no longer counts (ended, or the PIN changed on another device)
     if (decoded.costs_locked) res.setHeader('X-Costs-Locked', '1');
   } catch (err) {
@@ -68,14 +74,14 @@ export const verifyToken = async (req: AuthRequest, res: Response, next: NextFun
   next();
 };
 
-// The Admin Check
-export const isAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
-
-  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'superadmin')) {
-    return res.status(403).json({ error: 'Access denied. Admins only.' });
-  }
-  next();
-};
+// The Permission Check: the login's role must allow it (Employees → Roles)
+export const requirePermission = (permission: Permission) =>
+  (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!req.user?.permissions?.includes(permission)) {
+      return res.status(403).json({ error: "Your role doesn't allow this. Ask the store's owner.", permission });
+    }
+    next();
+  };
 
 // The Super Admin Check
 // Fails closed: if SUPER_ADMIN_SECRET is not configured, nobody gets in.

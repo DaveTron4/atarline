@@ -38,7 +38,6 @@ export class Sidebar {
   storeName = computed(() => this.settingsService.settings()?.store?.store_name ?? 'Your store');
   tier = this.planService.tier;
 
-  private isAdmin = computed(() => ['admin', 'superadmin'].includes(this.authService.currentUser()?.role ?? ''));
   private modules = computed(() => this.settingsService.settings()?.enabled_modules);
   private canRepairs = computed(
     () => this.planService.loaded() && this.planService.canAccess('repairs') && (this.modules()?.repairs ?? true)
@@ -69,8 +68,8 @@ export class Sidebar {
       items: [
         { path: '/inventory', label: 'Inventory', icon: 'package' },
         { path: '/end-of-day', label: 'End of day', icon: 'calculator' },
-        { path: '/employees', label: 'Employees', icon: 'user-cog', show: () => this.isAdmin() },
-        { path: '/settings', label: 'Settings', icon: 'settings', show: () => this.isAdmin() },
+        { path: '/employees', label: 'Employees', icon: 'user-cog', show: () => this.authService.can('store.logins') },
+        { path: '/settings', label: 'Settings', icon: 'settings', show: () => this.authService.can('store.settings') },
       ],
     },
   ];

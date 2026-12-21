@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import userController from '../controllers/user.controller.js';
-import { isAdmin } from '../middleware/auth.middleware.js';
+import { requirePermission } from '../middleware/auth.middleware.js';
 import { requireNumericId } from '../utils/transaction.js';
 
 const router = Router();
@@ -9,15 +9,15 @@ const router = Router();
 router.param('id', requireNumericId);
 
 // GET /api/users — list users (admin sees own tenant, superadmin sees all)
-router.get('/', isAdmin as any, userController.getAllUsers);
+router.get('/', requirePermission('store.logins') as any, userController.getAllUsers);
 
 // GET /api/users/:id — get single user
-router.get('/:id', isAdmin as any, userController.getUserById);
+router.get('/:id', requirePermission('store.logins') as any, userController.getUserById);
 
 // Change a login (admins)
-router.put('/:id', isAdmin as any, userController.updateUser as any);
-router.post('/:id/password', isAdmin as any, userController.setPassword as any);
-router.post('/:id/disable', isAdmin as any, userController.disable as any);
-router.post('/:id/enable', isAdmin as any, userController.enable as any);
+router.put('/:id', requirePermission('store.logins') as any, userController.updateUser as any);
+router.post('/:id/password', requirePermission('store.logins') as any, userController.setPassword as any);
+router.post('/:id/disable', requirePermission('store.logins') as any, userController.disable as any);
+router.post('/:id/enable', requirePermission('store.logins') as any, userController.enable as any);
 
 export default router;

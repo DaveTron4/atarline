@@ -1,3 +1,5 @@
+import { AuthService } from '../../../../core/services/auth';
+import type { Permission } from '../../../../core/permissions/permissions';
 import { untracked, effect, Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -32,7 +34,8 @@ export class ProductUnitsModal {
   private products = inject(ProductService);
 
   product = input.required<Product>();
-  isAdmin = input(false);
+  private auth = inject(AuthService);
+  can = (permission: Permission) => this.auth.can(permission);
   /** Open straight on the receive form */
   startReceiving = input(false);
   changed = output<Product | null>();
@@ -86,7 +89,7 @@ export class ProductUnitsModal {
         ? 'A phone still locked to an account, blacklisted or with an unpaid balance may not work for a buyer. It can be saved, and checkout will show the warning.'
         : null);
     });
-    if (this.startReceiving() && this.isAdmin()) this.receiving.set(true);
+    if (this.startReceiving() && this.can('inventory.stock')) this.receiving.set(true);
     this.load();
   }
 

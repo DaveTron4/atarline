@@ -16,8 +16,10 @@
     <button type="button" role="tab" class="tab-button" [class.active]="view() === 'due'" [attr.aria-selected]="view() === 'due'" (click)="showView('due')">
       Due @if (due().length) { <span class="ml-1 rounded-full bg-gray-200 px-2 text-xs">{{ due().length }}</span> }
     </button>
-    @if (isAdmin()) {
+    @if (can('money.costs')) {
       <button type="button" role="tab" class="tab-button" [class.active]="view() === 'report'" [attr.aria-selected]="view() === 'report'" (click)="showView('report')">Commission</button>
+    }
+    @if (can('bills.setup')) {
       <button type="button" role="tab" class="tab-button" [class.active]="view() === 'setup'" [attr.aria-selected]="view() === 'setup'" (click)="showView('setup')">Setup</button>
     }
   </div>
@@ -99,14 +101,14 @@
                     </form>
                   } @else if (p.confirmation_number) {
                     <span class="font-mono">{{ p.confirmation_number }}</span>
-                    @if (isAdmin()) { <button type="button" class="ml-1 text-xs text-primary hover:underline" (click)="startConfirmation(p)">Edit</button> }
+                    @if (can('bills.void')) { <button type="button" class="ml-1 text-xs text-primary hover:underline" (click)="startConfirmation(p)">Edit</button> }
                   } @else {
                     <button type="button" class="status-badge bg-amber-100 text-amber-800 hover:bg-amber-200" (click)="startConfirmation(p)">+ Add</button>
                   }
                 </td>
                 <td class="whitespace-nowrap px-3 py-2 text-right">
                   <button type="button" class="text-primary hover:underline" (click)="printReceipt(p)">Print</button>
-                  @if (isAdmin() && p.status === 'Paid') {
+                  @if (can('bills.void') && p.status === 'Paid') {
                     <button type="button" class="ml-3 text-red-700 hover:underline" (click)="voidPayment(p)">Void</button>
                   }
                 </td>

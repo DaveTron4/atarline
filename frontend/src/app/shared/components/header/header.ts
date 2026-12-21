@@ -45,7 +45,7 @@ export class Header {
     const parts = name.split(/\s+/).filter(Boolean);
     return (parts.length > 1 ? parts[0]![0]! + parts[1]![0]! : name.slice(0, 2)).toUpperCase() || '?';
   });
-  roleLabel = computed(() => ({ superadmin: 'Owner', admin: 'Admin', employee: 'Staff' })[this.user()?.role ?? 'employee'] ?? '');
+  roleLabel = computed(() => this.user()?.roleName ?? ({ superadmin: 'Super admin', admin: 'Owner', employee: 'Staff' })[this.user()?.role ?? 'employee'] ?? '');
 
   menuOpen = signal(false);
 

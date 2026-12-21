@@ -19,13 +19,13 @@ const createPayment = inTransaction((db, actor, req) => bills.createPayment(db, 
 // PATCH /api/bill-payments/:id/confirmation  { confirmation_number }
 const setConfirmation = inTransaction((db, actor, req) => bills.setConfirmation(db, actor, idParam(req), req.body));
 
-// POST /api/bill-payments/:id/void  { reason }  (admins)
+// POST /api/bill-payments/:id/void  { reason }  (needs a role permission: see the route)
 const voidPayment = inTransaction((db, actor, req) => bills.voidPayment(db, actor, idParam(req), req.body));
 
 // GET /api/bill-payments/due — accounts overdue or due soon
 const listDue = inTransaction((db, actor) => bills.listDueAccounts(db, actor.tenantId));
 
-// GET /api/bill-payments/report?from=&to=  (admins)
+// GET /api/bill-payments/report?from=&to=  (needs a role permission: see the route)
 const report = inTransaction((db, actor, req) => {
     requireCostsVisible(actor);
     return bills.commissionReport(db, actor.tenantId, req.query);

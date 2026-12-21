@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { can } from '../utils/transaction.js';
 import { HttpError } from '../utils/httpError.js';
 import { toCents, fromCents } from '../utils/money.js';
 import { encryptField, decryptField } from '../utils/crypto.js';
@@ -586,9 +587,9 @@ export const setConfirmation = async (db: PoolClient, actor: Actor, id: number, 
     const payment = res.rows[0];
     if (!payment) throw new HttpError(404, 'Payment not found');
     if (payment.status !== 'Paid') throw new HttpError(409, 'This payment was voided');
-    // Anyone can fill in a missing number; changing one that was entered is for admins
-    if (payment.confirmation_number && actor.role !== 'admin') {
-        throw new HttpError(403, 'Only an admin can change a confirmation number');
+    // Anyone taking payments can fill in a missing number; changing one that was entered needs "Void bill payments"
+    if (payment.confirmation_number && !can(actor, 'bills.void')) {
+        throw new HttpError(403, 'Your role doesn\'t allow changing a confirmation number');
     }
     await db.query('UPDATE payment_history SET confirmation_number = $1 WHERE id = $2 AND tenant_id = $3', [confirmation, id, actor.tenantId]);
     return getPayment(db, actor.tenantId, id);

@@ -1,3 +1,4 @@
+import { permissionsFor } from '../config/permissions.js';
 import { logError } from '../config/errorReporting.js';
 import type { Request, Response } from 'express';
 import { pool } from '../config/database.js';
@@ -35,9 +36,10 @@ const login = async (req: Request, res: Response) => {
         }
 
         const result = await pool.query(
-            `SELECT u.*, t.subdomain
+            `SELECT u.*, t.subdomain, r.name AS role_name, r.is_owner, r.permissions
              FROM users u
              JOIN tenants t ON u.tenant_id = t.id
+             LEFT JOIN roles r ON r.id = u.role_id AND r.tenant_id = u.tenant_id
              WHERE u.username = $1 AND t.subdomain = $2`,
             [username, subdomain.trim().toLowerCase()]
         );
@@ -57,7 +59,7 @@ const login = async (req: Request, res: Response) => {
 
         // Only said after the right password, so it doesn't reveal which usernames exist
         if (user.disabled_at) {
-            return res.status(403).json({ error: 'This login has been turned off. Ask your store\'s admin.' });
+            return res.status(403).json({ error: 'This login has been turned off. Ask your store\'s owner.' });
         }
 
         const token = signLoginToken(user);
@@ -67,6 +69,8 @@ const login = async (req: Request, res: Response) => {
             user: {
                 id: user.id, username: user.username, fullName: user.full_name, role: user.role, tenantId: user.tenant_id, storeId: user.subdomain,
                 hasCostPin: !!user.cost_pin_hash,
+                roleName: user.role_name ?? (user.role === 'superadmin' ? 'Super admin' : null),
+                permissions: permissionsFor(user),
             }
         });
 
@@ -76,7 +80,7 @@ const login = async (req: Request, res: Response) => {
     }
 };
 
-// Add a login to the store (admins). Admins can add admins or staff; the superadmin picks the store.
+// Add a login to the store ("Manage logins"), with one of the store's roles; the superadmin picks the store.
 const register = inTransaction((db, actor, req) => createUser(db, actor, req.body || {}), 201);
 
 // ---------- Forgot password (no login) ----------

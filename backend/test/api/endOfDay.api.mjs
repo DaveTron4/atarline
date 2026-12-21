@@ -140,14 +140,16 @@ await admin('PUT', '/settings', { drawer_start_mode: 'fixed' });
 r = await admin('GET', '/end-of-day?day=2020-01-02');
 check('fixed: every day starts with the set amount', r.body.drawer.starting_cash === 150, r.body.drawer);
 
-await admin('PUT', '/settings', { day_close_by: 'admins' });
+// Who can close is the "Close the day" permission: take it off the Cashier role (the employee's)
+const cashier = (await admin('GET', '/roles')).body.roles.find((x) => x.name === 'Cashier');
+await admin('PUT', `/roles/${cashier.id}`, { permissions: cashier.permissions.filter((p) => p !== 'day.close') });
 r = await emp('GET', '/end-of-day?day=2020-01-03');
-check('admins-only closing: staff are told they can\'t close', r.body.can_close === false, r.body.can_close);
+check('a role without "Close the day": staff are told they can\'t close', r.body.can_close === false, r.body.can_close);
 r = await emp('POST', '/end-of-day/close', { day: '2020-01-03', counted_cash: 150 });
 check('… and the server refuses it', r.status === 403, r.body);
 r = await admin('POST', '/end-of-day/close', { day: '2020-01-03', counted_cash: 150 });
 check('… admins close', r.status === 200 && r.body.close.over_short === 0, r.body.close);
-await admin('PUT', '/settings', { day_close_by: 'anyone' });
+await admin('PUT', `/roles/${cashier.id}`, { permissions: cashier.permissions });
 
 await admin('PUT', '/settings', { blind_close: true });
 r = await emp('GET', '/end-of-day');

@@ -1,3 +1,4 @@
+import { userCan } from '../permissions/permissions';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -65,8 +66,8 @@ export class CostsService {
     }, 15_000);
   }
 
-  setUser(user: { role: string; hasCostPin?: boolean } | null) {
-    this.admin.set(!!user && (user.role === 'admin' || user.role === 'superadmin'));
+  setUser(user: { role: string; hasCostPin?: boolean; permissions?: string[] } | null) {
+    this.admin.set(userCan(user, 'money.costs'));
     this.hasPin.set(!!user?.hasCostPin);
     if (!user) this.clear();
   }

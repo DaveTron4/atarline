@@ -183,7 +183,7 @@ try {
   const sa = await tokenFor('David', 'system');
   const qfAdminId = await userId('quickfix', 'qfAdmin');
   const lastAdmin = await put(`/users/${qfAdminId}`, { role: 'employee' }, sa);
-  check('a store keeps at least one admin', lastAdmin.status === 400 && /at least one admin/.test(lastAdmin.body.error), lastAdmin);
+  check('a store keeps at least one admin', lastAdmin.status === 400 && /at least one Owner/.test(lastAdmin.body.error), lastAdmin);
   const lastAdminOff = await post(`/users/${qfAdminId}/disable`, {}, sa);
   check('a store keeps at least one admin who can log in', lastAdminOff.status === 400, lastAdminOff);
 

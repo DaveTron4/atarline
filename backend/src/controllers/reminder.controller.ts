@@ -24,19 +24,19 @@ const handle = (fn: (req: AuthRequest) => Promise<unknown>) => async (req: AuthR
 // GET /api/reminders?client_id=&repair_ticket_id=&subscription_id=&status=&kind=  (sent reminders, newest first)
 const list = inTransaction((db, actor, req) => listNotifications(db, actor.tenantId, req.query as Record<string, unknown>));
 
-// GET /api/reminders/outlook  (admins) what's due today and who can't be reached
+// GET /api/reminders/outlook  (needs a role permission: see the route) what's due today and who can't be reached
 const getOutlook = inTransaction((db, actor) => outlook(db, actor.tenantId));
 
-// GET /api/reminders/templates  (admins) default wording and placeholders
+// GET /api/reminders/templates  (needs a role permission: see the route) default wording and placeholders
 const templates = inTransaction(async () => templateInfo());
 
-// POST /api/reminders/preview  { kind, subject?, body? }  (admins)
+// POST /api/reminders/preview  { kind, subject?, body? }  (needs a role permission: see the route)
 const getPreview = inTransaction((db, actor, req) => preview(db, actor.tenantId, req.body));
 
 // POST /api/reminders/run  (admins) send what's due now, even outside the send hours
 const run = handle((req) => runForStore(req.user!.tenant_id, { force: true, sentBy: req.user!.id }));
 
-// POST /api/reminders/test  { to, kind? }  (admins)
+// POST /api/reminders/test  { to, kind? }  (needs a role permission: see the route)
 const test = handle((req) => sendTest(req.user!.tenant_id, req.user!.id, req.body));
 
 // ---------- Public: the customer's unsubscribe link (no login) ----------

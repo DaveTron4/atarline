@@ -32,7 +32,6 @@ export interface StoreSettings {
   bill_due_soon_days: number;        // how many days before the due date an account shows as "due soon"
   drawer_starting_cash: string;      // cash left in the drawer to start each day
   drawer_start_mode: 'fixed' | 'carry_over'; // start with drawer_starting_cash, or what was left at the last close
-  day_close_by: 'anyone' | 'admins'; // who can close the day
   blind_close: boolean;              // staff count the drawer without seeing the expected cash
   // Customer reminders (email)
   reminders_enabled: boolean;

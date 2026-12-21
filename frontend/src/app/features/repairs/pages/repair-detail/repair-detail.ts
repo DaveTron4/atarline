@@ -1,3 +1,4 @@
+import type { Permission } from '../../../../core/permissions/permissions';
 import { untracked, effect, Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -69,7 +70,7 @@ export class RepairDetail {
   technicians = signal<Technician[]>([]);
   products = signal<Product[]>([]);
   paymentMethods = computed(() => this.settingsService.settings()?.payment_methods ?? ['Cash', 'Card']);
-  isAdmin = computed(() => ['admin', 'superadmin'].includes(this.authService.currentUser()?.role ?? ''));
+  can = (permission: Permission) => this.authService.can(permission);
 
   showPasscode = signal(false);
   editing = signal(false);

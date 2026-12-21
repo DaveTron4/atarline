@@ -168,7 +168,7 @@
                 <li class="flex items-center justify-between py-2 text-sm">
                   <span>
                     <span class="font-medium text-gray-900">{{ p.quantity }} × {{ p.product_name }}</span>
-                    @if (isAdmin()) { <span class="ml-2 text-gray-500">cost <app-cost [value]="p.unit_cost === undefined ? null : Number(p.unit_cost) * p.quantity" /></span> }
+                    @if (can('money.costs')) { <span class="ml-2 text-gray-500">cost <app-cost [value]="p.unit_cost === undefined ? null : Number(p.unit_cost) * p.quantity" /></span> }
                   </span>
                   @if (t.status !== 'Picked Up') {
                     <button type="button" class="text-red-600 hover:underline" [disabled]="busy()" (click)="removePart(p.id, p.product_name)">Remove</button>
@@ -234,7 +234,7 @@
               @if (balance() > 0 && t.status !== 'Cancelled') {
                 <button type="button" class="btn-outline" (click)="openPanel('payment')">Take payment</button>
               }
-              @if (isAdmin() && Number(t.amount_paid) > 0 && t.status !== 'Picked Up') {
+              @if (can('repairs.refund') && Number(t.amount_paid) > 0 && t.status !== 'Picked Up') {
                 <button type="button" class="btn-outline" (click)="openPanel('refund')">Refund</button>
               }
             </div>
@@ -292,9 +292,9 @@
           }
         </section>
 
-        @if (isAdmin()) {
+        @if (can('money.costs')) {
           <section class="panel text-sm">
-            <h2 class="panel-title">Job cost <span class="font-normal normal-case">(admins only)</span></h2>
+            <h2 class="panel-title">Job cost</h2>
             <div class="flex justify-between"><span class="text-gray-600">Parts cost</span><app-cost [value]="t.parts_cost" /></div>
             <div class="flex justify-between font-semibold"><span>Profit</span><span [class.text-red-700]="costs.visible() && profit() < 0"><app-cost [value]="profit()" /></span></div>
           </section>

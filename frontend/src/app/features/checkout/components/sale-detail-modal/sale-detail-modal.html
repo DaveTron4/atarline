@@ -112,7 +112,7 @@
         }
 
         <div class="flex justify-end gap-2 border-t border-gray-200 pt-4">
-          @if (isAdmin() && !isRefund() && refundable().length > 0 && !refunding()) {
+          @if (can('sales.refund') && !isRefund() && refundable().length > 0 && !refunding()) {
             <button type="button" class="btn-danger-outline" (click)="startRefund()">Refund…</button>
           }
           <button type="button" class="btn-outline" (click)="print()">Print receipt</button>

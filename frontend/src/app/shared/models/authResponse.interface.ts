@@ -8,7 +8,11 @@ export interface AuthResponse {
     fullName: string;
     email?: string;
     role: 'superadmin' | 'admin' | 'employee';
-    /** An admin whose costs stay hidden until they type their cost PIN */
+    /** Can see costs, but only after typing their cost PIN */
     hasCostPin?: boolean;
+    /** The store's name for their role (Owner, Manager, a custom one…) */
+    roleName?: string | null;
+    /** What their role allows (core/permissions). Missing on logins saved before roles existed. */
+    permissions?: string[];
   };
 }

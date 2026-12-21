@@ -1,3 +1,4 @@
+import type { Permission } from '../../../../../../core/permissions/permissions';
 import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Client } from '../../../../../../shared/models/client.interface';
@@ -19,8 +20,8 @@ export class TabDevices implements OnChanges {
 
   private deviceService = inject(DeviceService);
   private auth = inject(AuthService);
-  /** Only admins delete devices (staff add and edit them) */
-  isAdmin = computed(() => ['admin', 'superadmin'].includes(this.auth.currentUser()?.role ?? ''));
+  /** Deleting devices needs "Delete customers" (adding and editing needs "Add and edit customers") */
+  can = (permission: Permission) => this.auth.can(permission);
   devices = signal<Device[]>([]);
   loading = signal(false);
   error = signal<string | null>(null);

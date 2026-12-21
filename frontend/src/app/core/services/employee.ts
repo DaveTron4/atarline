@@ -32,12 +32,12 @@ export class EmployeeService {
   // ==========================================================
   // CREATE EMPLOYEE (uses /auth/register)
   // ==========================================================
-  createEmployee(data: { username: string; password: string; full_name?: string; email?: string; tenant_id?: string; role?: string }) {
+  createEmployee(data: { username: string; password: string; full_name?: string; email?: string; tenant_id?: string; role?: string; role_id?: number }) {
     const authUrl = `${environment.apiUrl}/auth/register`;
     return this.http.post<User>(authUrl, data, { headers: this.headers });
   }
 
-  updateEmployee(id: number, data: { full_name?: string | null; email?: string | null; role?: string }) {
+  updateEmployee(id: number, data: { full_name?: string | null; email?: string | null; role?: string; role_id?: number }) {
     return this.http.put<User>(`${this.apiUrl}/${id}`, data, { headers: this.headers });
   }
 

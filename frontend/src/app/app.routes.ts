@@ -6,13 +6,12 @@ import { PricingPage } from './features/auth/pages/pricing-page/pricing-page';
 import { SignupPage } from './features/auth/pages/signup-page/signup-page';
 import { SignupSuccess } from './features/auth/pages/signup-success/signup-success';
 import { SignupCancel } from './features/auth/pages/signup-cancel/signup-cancel';
-import { EmployeeList } from './features/employees/pages/employee-list/employee-list';
 import { NotFoundPage } from './shared/pages/not-found/not-found';
 
 // Import Guards
 import { authGuard } from './core/guards/auth-guard';
 import { loginGuard } from './core/guards/login-guard';
-import { adminGuard } from './core/guards/admin-guard';
+import { permissionGuard } from './core/guards/permission-guard';
 import { featureGuard } from './core/guards/feature-guard';
 
 // Import Layouts
@@ -103,7 +102,7 @@ export const routes: Routes = [
             {
                 path: 'settings',
                 loadComponent: () => import('./features/settings/pages/settings/settings').then((m) => m.Settings),
-                canActivate: [adminGuard],
+                canActivate: [permissionGuard('store.settings')],
             },
 
             // =====================
@@ -135,13 +134,17 @@ export const routes: Routes = [
             { path: 'clients/:id', loadComponent: () => import('./features/crm/pages/client-detail/client-detail').then((m) => m.ClientDetail) },
 
             // =====================
-            // Admin routes (only visible to admins in the UI, but also protected by adminGuard)
+            // Pages for some roles only (hidden in the menu too; the server checks every request)
             // ====================
-            { path: 'employees', component: EmployeeList, canActivate: [adminGuard] },
+            {
+                path: 'employees',
+                loadComponent: () => import('./features/employees/pages/employee-list/employee-list').then((m) => m.EmployeeList),
+                canActivate: [permissionGuard('store.logins')],
+            },
             {
                 path: 'import',
                 loadComponent: () => import('./features/import/pages/import/import').then((m) => m.ImportPage),
-                canActivate: [adminGuard],
+                canActivate: [permissionGuard('inventory.import')],
             },
             { path: 'account', loadComponent: () => import('./features/account/pages/account/account').then((m) => m.Account) },
         

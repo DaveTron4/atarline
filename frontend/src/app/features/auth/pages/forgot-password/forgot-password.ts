@@ -43,7 +43,7 @@ import { StoreMark } from '../../../../shared/components/store-mark/store-mark';
             </p>
             <div class="rounded-[12px] bg-surface-2 p-4 text-ink-2">
               <p class="font-semibold text-ink">No email on your login?</p>
-              <p class="mt-1">Ask your store's admin to set a new password for you. They can do it under Employees.</p>
+              <p class="mt-1">Ask your store's owner to set a new password for you. They can do it under Employees.</p>
             </div>
             <button type="button" class="btn-outline" (click)="sent.set(false)">Try a different username</button>
           </div>

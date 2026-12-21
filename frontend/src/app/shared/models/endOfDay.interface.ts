@@ -9,7 +9,6 @@ export interface SalesKind {
 /** How the store closes the day (store settings) */
 export interface DayClosePreferences {
   start_mode: 'fixed' | 'carry_over';
-  close_by: 'anyone' | 'admins';
   blind_close: boolean;
 }
 

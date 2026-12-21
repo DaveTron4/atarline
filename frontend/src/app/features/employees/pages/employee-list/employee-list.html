@@ -2,13 +2,49 @@
   <header class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h1 class="page-title">Employees</h1>
-      <p class="page-subtitle">Everyone who can log in to the store. Tap someone to change their login.</p>
+      <p class="page-subtitle">Everyone who can log in to the store, and what each role lets them do.</p>
     </div>
-    <button type="button" class="btn-primary-action" (click)="showCreateModal.set(true)">Add employee</button>
+    @if (tab() === 'people') {
+      <button type="button" class="btn-primary-action" (click)="showCreateModal.set(true)">Add employee</button>
+    } @else {
+      <button type="button" class="btn-primary-action" (click)="editingRole.set('new')">New role</button>
+    }
   </header>
+
+  @if (!isSuperAdmin()) {
+    <div class="tab-nav" role="tablist">
+      <button type="button" role="tab" class="tab-button" [class.active]="tab() === 'people'" [attr.aria-selected]="tab() === 'people'" (click)="showTab('people')">People</button>
+      <button type="button" role="tab" class="tab-button" [class.active]="tab() === 'roles'" [attr.aria-selected]="tab() === 'roles'" (click)="showTab('roles')">Roles</button>
+    </div>
+  }
 
   @if (notice()) { <div class="alert-success" role="status">{{ notice() }}</div> }
   @if (loadError()) { <div class="alert-error" role="alert">{{ loadError() }}</div> }
+
+  @if (tab() === 'roles') {
+    <ul class="grid gap-3 md:grid-cols-2">
+      @for (r of roles(); track r.id) {
+        <li>
+          <button type="button" class="panel flex h-full w-full flex-col items-stretch justify-start text-left text-ink hover:bg-surface-2" (click)="editingRole.set(r)">
+            <span class="flex items-baseline justify-between gap-3">
+              <span class="text-lg font-bold">{{ r.name }}</span>
+              <span class="shrink-0 text-sm text-muted">{{ peopleWith(r) }}</span>
+            </span>
+            <span class="mt-1 block text-sm text-ink-2">{{ roleSummary(r) }}</span>
+            @if (!r.is_owner) {
+              <span class="mt-2 block text-sm text-muted">{{ r.permissions.length }} of {{ roles()[0]?.permissions?.length }} permissions</span>
+            }
+          </button>
+        </li>
+      } @empty {
+        <li class="panel text-center text-muted">Loading…</li>
+      }
+    </ul>
+    <p class="text-sm text-muted">
+      Changes to a role apply right away, to everyone who has it. Owners can always do everything, and a store always keeps
+      at least one Owner who can log in.
+    </p>
+  } @else {
 
   <label class="field">
     <span class="sr-only">Search employees</span>
@@ -31,7 +67,7 @@
                   {{ emp.full_name || emp.username }}
                   @if (emp.id === myId()) { <span class="font-normal text-muted">(you)</span> }
                 </span>
-                <span class="block truncate text-sm text-muted md:hidden">{{ emp.username }} · {{ roleLabel(emp.role) }}</span>
+                <span class="block truncate text-sm text-muted md:hidden">{{ emp.username }} · {{ roleLabel(emp) }}</span>
                 @if (isSuperAdmin() && emp.tenant_name) { <span class="block truncate text-sm text-muted">{{ emp.tenant_name }}</span> }
               </span>
             </span>
@@ -40,7 +76,7 @@
               <span class="block truncate text-sm text-muted">{{ emp.email || 'No email' }}</span>
             </span>
             <span class="flex flex-wrap items-center gap-2">
-              <span class="hidden md:inline">{{ roleLabel(emp.role) }}</span>
+              <span class="hidden md:inline">{{ roleLabel(emp) }}</span>
               @if (emp.disabled_at) {
                 <span class="status-badge border-transparent bg-surface-3">Login off since {{ emp.disabled_at | date: 'MMM d' }}</span>
               } @else if (!emp.email) {
@@ -59,11 +95,15 @@
     Someone forgot their password? If they have an email, they can use "Forgot your password?" on the login page.
     If not, tap their name and set a new one. To change your own password, go to <a routerLink="/account" class="font-semibold">My account</a>.
   </p>
+  }
 
   @if (showCreateModal()) {
-    <app-employee-form-modal [isSuperAdmin]="isSuperAdmin()" (close)="showCreateModal.set(false)" (created)="onCreated($event)" />
+    <app-employee-form-modal [isSuperAdmin]="isSuperAdmin()" [roles]="roles()" [groups]="groups()" (close)="showCreateModal.set(false)" (created)="onCreated($event)" />
   }
   @if (editing(); as emp) {
-    <app-employee-edit-modal [employee]="emp" [isSelf]="emp.id === myId()" (close)="editing.set(null)" (changed)="onChanged($event)" />
+    <app-employee-edit-modal [employee]="emp" [isSelf]="emp.id === myId()" [roles]="roles()" [groups]="groups()" (close)="editing.set(null)" (changed)="onChanged($event)" />
+  }
+  @if (editingRole(); as r) {
+    <app-role-editor-modal [role]="r === 'new' ? null : r" [roles]="roles()" [groups]="groups()" (close)="editingRole.set(null)" (changed)="onRoleChanged($event)" />
   }
 </div>

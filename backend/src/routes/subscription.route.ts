@@ -1,3 +1,4 @@
+import { requirePermission } from '../middleware/auth.middleware.js';
 import { Router } from 'express';
 import subscriptionController from '../controllers/subscription.controller.js';
 import { requireNumericId } from '../utils/transaction.js';
@@ -11,7 +12,7 @@ router.param('id', requireNumericId);
 router.get('/', subscriptionController.getClientSubscriptions);
 router.get('/:id', subscriptionController.getSubscription);
 router.get('/:id/pin', subscriptionController.getSubscriptionPin);
-router.post('/', subscriptionController.createSubscription);
-router.put('/:id', subscriptionController.updateSubscription);
+router.post('/', requirePermission('bills.take') as any, subscriptionController.createSubscription);
+router.put('/:id', requirePermission('bills.take') as any, subscriptionController.updateSubscription);
 
 export default router;

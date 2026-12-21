@@ -15,6 +15,7 @@ import repairRoutes from './repair.route.js';
 import saleRoutes from './sale.route.js';
 import tenantRoutes from './tenants.route.js';
 import userRoutes from './user.route.js';
+import roleRoutes from './role.route.js';
 import stripeRoutes from './stripe.route.js';
 import settingsRoutes from './settings.route.js';
 import endOfDayRoutes from './endOfDay.route.js';
@@ -69,6 +70,7 @@ router.use('/public', publicRoutes);
 
 // User routes
 router.use('/users', verifyToken as any, requireActiveSubscription as any, userRoutes);
+router.use('/roles', verifyToken as any, requireActiveSubscription as any, roleRoutes);
 
 // Spreadsheet import (admins)
 router.use('/import', verifyToken as any, requireActiveSubscription as any, importRoutes);

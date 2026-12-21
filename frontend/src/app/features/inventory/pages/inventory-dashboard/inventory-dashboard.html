@@ -8,10 +8,10 @@
         @if (costs.visible() && stockValue() > 0) { · {{ money(stockValue()) }} at cost }
       </p>
     </div>
-    @if (isAdmin()) {
+    @if (can('inventory.import') || can('inventory.edit')) {
       <div class="flex flex-wrap gap-2">
-        <a routerLink="/import" class="btn-outline">Import from spreadsheet</a>
-        <button type="button" class="btn-primary-action" (click)="editing.set('new')">+ Add product</button>
+        @if (can('inventory.import')) { <a routerLink="/import" class="btn-outline">Import from spreadsheet</a> }
+        @if (can('inventory.edit')) { <button type="button" class="btn-primary-action" (click)="editing.set('new')">+ Add product</button> }
       </div>
     }
   </div>
@@ -52,7 +52,7 @@
     <label class="flex items-center gap-2 pb-2 text-sm text-gray-700">
       <input type="checkbox" [checked]="lowStockOnly()" (change)="lowStockOnly.set($any($event.target).checked)" /> Low stock only
     </label>
-    @if (isAdmin()) {
+    @if (can('inventory.edit')) {
       <label class="flex items-center gap-2 pb-2 text-sm text-gray-700">
         <input type="checkbox" [checked]="showArchived()" (change)="toggleArchived($any($event.target).checked)" /> Show archived
       </label>
@@ -75,7 +75,7 @@
           <th class="px-3 py-2">Product</th>
           <th class="px-3 py-2">Category</th>
           <th class="px-3 py-2 text-right">Price</th>
-          @if (isAdmin()) { <th class="px-3 py-2 text-right">Cost</th> }
+          @if (can('money.costs')) { <th class="px-3 py-2 text-right">Cost</th> }
           <th class="px-3 py-2 text-right">In stock</th>
           <th class="px-3 py-2"></th>
         </tr>
@@ -95,29 +95,29 @@
             </td>
             <td class="px-3 py-2 text-gray-700">{{ p.category }}</td>
             <td class="px-3 py-2 text-right">{{ money(p.price) }}</td>
-            @if (isAdmin()) { <td class="px-3 py-2 text-right text-gray-600"><app-cost [value]="p.cost" /></td> }
+            @if (can('money.costs')) { <td class="px-3 py-2 text-right text-gray-600"><app-cost [value]="p.cost" /></td> }
             <td class="px-3 py-2 text-right">
               <span class="font-semibold" [class.text-amber-700]="isLow(p)">{{ p.stock_quantity }}</span>
               @if (isLow(p) && p.is_active) { <span class="block text-xs text-amber-700">Low</span> }
             </td>
             <td class="whitespace-nowrap px-3 py-2 text-right">
-              @if (p.is_active && (p.barcode || isAdmin())) {
+              @if (p.is_active && (p.barcode || can('inventory.edit'))) {
                 <button type="button" class="mr-3 text-primary hover:underline" (click)="openLabels([p])">Labels</button>
               }
               @if (p.track_imei) {
                 <button type="button" class="text-primary hover:underline" (click)="openUnits(p)">Phones</button>
-                @if (isAdmin() && p.is_active) { <button type="button" class="ml-3 text-primary hover:underline" (click)="openUnits(p, true)">Receive</button> }
-              } @else if (isAdmin() && p.is_active) {
+                @if (can('inventory.stock') && p.is_active) { <button type="button" class="ml-3 text-primary hover:underline" (click)="openUnits(p, true)">Receive</button> }
+              } @else if (can('inventory.stock') && p.is_active) {
                 <button type="button" class="text-primary hover:underline" (click)="openStock(p)">Stock</button>
               }
-              @if (isAdmin() && p.is_active) {
+              @if (can('inventory.edit') && p.is_active) {
                 <button type="button" class="ml-3 text-primary hover:underline" (click)="editing.set(p)">Edit</button>
                 <button type="button" class="ml-3 text-red-700 hover:underline" (click)="archive(p)">Archive</button>
               }
             </td>
           </tr>
         } @empty {
-          <tr><td [attr.colspan]="isAdmin() ? 7 : 6" class="px-3 py-8 text-center text-gray-500">
+          <tr><td [attr.colspan]="can('money.costs') ? 7 : 6" class="px-3 py-8 text-center text-gray-500">
             {{ loading() ? 'Loading…' : (search() || category() || lowStockOnly() ? 'No products match.' : 'No products yet.') }}
           </td></tr>
         }
@@ -131,7 +131,7 @@
 }
 
 @if (unitsOf(); as p) {
-  <app-product-units-modal [product]="p" [isAdmin]="isAdmin()" [startReceiving]="unitsReceive()"
+  <app-product-units-modal [product]="p" [startReceiving]="unitsReceive()"
                            (changed)="onUnitsChanged($event)" (close)="unitsOf.set(null)" />
 }
 
@@ -159,6 +159,6 @@
 }
 
 @if (labelsFor(); as l) {
-  <app-print-labels-modal [products]="l.products" [copies]="l.copies" [isAdmin]="isAdmin()"
+  <app-print-labels-modal [products]="l.products" [copies]="l.copies"
                           (changed)="onBarcodeMade($event)" (close)="labelsFor.set(null)" />
 }
