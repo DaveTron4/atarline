@@ -2,15 +2,18 @@ import { Component, EventEmitter, Input, OnInit, Output, inject, signal, ChangeD
 import { RouterLink } from '@angular/router';
 import { EmployeeService } from '../../../../core/services/employee';
 import { User } from '../../../../shared/models/user.interface';
+import { RolePicker } from '../role-picker/role-picker';
+import { canGiveRole, type Permission, type PermissionGroup, type Role } from '../../../../core/permissions/permissions';
+import { AuthService } from '../../../../core/services/auth';
 
-// One login (admins): name, email and role; a new password when they forgot it and have no email;
+// One login ("Logins and roles"): name, email and role; a new password when they forgot it and have no email;
 // and turning the login off when they leave (their sales and history stay).
 // For yourself: details only. Your own password is under My account, and you can't change your own
 // role or turn off your own login, so a store can't lock itself out.
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-employee-edit-modal',
-  imports: [RouterLink],
+  imports: [RouterLink, RolePicker],
   template: `
     <div class="modal-overlay items-start overflow-y-auto" (click)="close.emit()">
       <div class="modal-box my-6 max-w-xl" role="dialog" aria-modal="true" aria-labelledby="edit-emp-title" (click)="$event.stopPropagation()">
@@ -22,6 +25,11 @@ import { User } from '../../../../shared/models/user.interface';
           <button type="button" class="icon-btn shrink-0 text-2xl" aria-label="Close" (click)="close.emit()">&times;</button>
         </div>
         @if (error()) { <div class="alert-error mb-4" role="alert">{{ error() }}</div> }
+        @if (locked) {
+          <div class="mb-4 rounded-[12px] bg-surface-3 p-4 text-ink-2">
+            {{ employee.role_name }} can do things your role can't, so only an Owner can change this login.
+          </div>
+        } @else {
         @if (employee.disabled_at) {
           <div class="mb-4 rounded-[12px] bg-surface-3 p-4 text-ink-2">This login is turned off. They can't log in until you turn it back on.</div>
         }
@@ -37,16 +45,12 @@ import { User } from '../../../../shared/models/user.interface';
           </label>
           <fieldset class="sm:col-span-2" [disabled]="isSelf">
             <legend class="mb-2 font-semibold text-ink">Role</legend>
-            <div class="grid gap-2 sm:grid-cols-2" role="radiogroup">
-              @for (r of roles; track r.value) {
-                <button type="button" role="radio" [attr.aria-checked]="role() === r.value" (click)="role.set(r.value)"
-                        class="choice text-left" [class.choice-selected]="role() === r.value">
-                  <span class="block font-semibold">{{ r.label }}</span>
-                  <span class="block text-sm text-muted">{{ r.help }}</span>
-                </button>
-              }
-            </div>
-            @if (isSelf) { <p class="mt-2 text-sm text-muted">You can't change your own role. Another admin can.</p> }
+            @if (roles.length) {
+              <app-role-picker [roles]="roles" [groups]="groups" [value]="roleId()" [disabled]="isSelf" label="Role" (pick)="roleId.set($event)" />
+            } @else {
+              <p class="text-ink-2">{{ employee.role_name || 'No role' }}</p>
+            }
+            @if (isSelf) { <p class="mt-2 text-sm text-muted">You can't change your own role. Ask an Owner.</p> }
           </fieldset>
           <div class="flex justify-end sm:col-span-2">
             <button type="submit" class="btn-primary-action" [disabled]="busy()">{{ busy() === 'details' ? 'Saving…' : 'Save changes' }}</button>
@@ -94,6 +98,7 @@ import { User } from '../../../../shared/models/user.interface';
             }
           </section>
         }
+        }
       </div>
     </div>
   `,
@@ -102,20 +107,26 @@ import { User } from '../../../../shared/models/user.interface';
 export class EmployeeEditModal implements OnInit {
   @Input({ required: true }) employee!: User;
   @Input() isSelf = false;
+  /** The store's roles (empty for the superadmin looking at another store) */
+  @Input() roles: Role[] = [];
+  @Input() groups: PermissionGroup[] = [];
   @Output() close = new EventEmitter<void>();
   /** Something was saved; the message says what (shown on the list) */
   @Output() changed = new EventEmitter<string>();
 
   private employees = inject(EmployeeService);
+  private auth = inject(AuthService);
 
-  roles = [
-    { value: 'employee', label: 'Staff', help: 'Sales, repairs, bill pay and customers.' },
-    { value: 'admin', label: 'Admin', help: 'Also prices, settings, reports and employees.' },
-  ];
+  /** A login whose role can do more than yours (an Owner, for a Manager): the server refuses changes to it */
+  get locked() {
+    if (this.auth.currentUser()?.role === 'superadmin' || this.isSelf) return false;
+    const allCount = this.groups.reduce((n, g) => n + g.permissions.length, 0);
+    return !canGiveRole(this.auth.currentUser()?.permissions, { is_owner: !!this.employee.is_owner, permissions: (this.employee.role_permissions ?? []) as Permission[] }, allCount);
+  }
 
   name = signal('');
   email = signal('');
-  role = signal('employee');
+  roleId = signal<number | null>(null);
   password = signal('');
   show = signal(false);
   confirmOff = signal(false);
@@ -129,7 +140,7 @@ export class EmployeeEditModal implements OnInit {
   ngOnInit() {
     this.name.set(this.employee.full_name ?? '');
     this.email.set(this.employee.email ?? '');
-    this.role.set(this.employee.role);
+    this.roleId.set(this.employee.role_id ?? null);
   }
 
   private fail = (fallback: string) => (err: { error?: { error?: string } }) => {
@@ -140,11 +151,11 @@ export class EmployeeEditModal implements OnInit {
   saveDetails() {
     this.error.set(null);
     this.busy.set('details');
-    const change: { full_name: string | null; email: string | null; role?: string } = {
+    const change: { full_name: string | null; email: string | null; role_id?: number } = {
       full_name: this.name().trim() || null,
       email: this.email().trim() || null,
     };
-    if (!this.isSelf) change.role = this.role();
+    if (!this.isSelf && this.roleId() && this.roleId() !== this.employee.role_id) change.role_id = this.roleId()!;
     this.employees.updateEmployee(this.employee.id!, change).subscribe({
       next: () => {
         this.busy.set(null);

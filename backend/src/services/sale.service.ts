@@ -65,11 +65,11 @@ const taxRate = async (db: PoolClient, tenantId: string): Promise<number> => {
 export const lineTaxCents = (unitPriceCents: number, quantity: number, rate: number, taxable: boolean): number =>
   taxable ? Math.round(unitPriceCents * quantity * rate) : 0;
 
-/** A price typed at the counter (a discount), or the list price. Only admins can change it. */
+/** A price typed at the counter (a discount), or the list price. Changing it needs "Change prices at checkout". */
 const salePrice = (override: unknown, listCents: number, canChangePrice: boolean): number => {
   if (override === undefined || override === null || override === '') return listCents;
   const cents = amountOrThrow(override, 'Price');
-  if (cents !== listCents && !canChangePrice) throw new HttpError(403, 'Only an admin can change a price');
+  if (cents !== listCents && !canChangePrice) throw new HttpError(403, 'Your role doesn\'t allow changing prices');
   return cents;
 };
 

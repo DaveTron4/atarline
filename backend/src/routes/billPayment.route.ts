@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import billController from '../controllers/billPayment.controller.js';
-import { isAdmin } from '../middleware/auth.middleware.js';
+import { requirePermission } from '../middleware/auth.middleware.js';
 import { requireNumericId } from '../utils/transaction.js';
 
 const router = Router();
@@ -12,22 +12,22 @@ router.param('id', requireNumericId);
 
 // Setup (before /:id)
 router.get('/carriers', billController.listCarriers);
-router.post('/carriers', isAdmin as any, billController.createCarrier);
-router.put('/carriers/:id', isAdmin as any, billController.updateCarrier);
+router.post('/carriers', requirePermission('bills.setup') as any, billController.createCarrier);
+router.put('/carriers/:id', requirePermission('bills.setup') as any, billController.updateCarrier);
 
 router.get('/services', billController.listServices);
-router.post('/services', isAdmin as any, billController.createService);
-router.put('/services/:id', isAdmin as any, billController.updateService);
+router.post('/services', requirePermission('bills.setup') as any, billController.createService);
+router.put('/services/:id', requirePermission('bills.setup') as any, billController.updateService);
 
 // Lists
 router.get('/', billController.listPayments);
 router.get('/due', billController.listDue);
-router.get('/report', isAdmin as any, billController.report);
+router.get('/report', requirePermission('money.costs') as any, billController.report);
 
 // Payments
-router.post('/', billController.createPayment);
+router.post('/', requirePermission('bills.take') as any, billController.createPayment);
 router.get('/:id', billController.getPayment);
-router.patch('/:id/confirmation', billController.setConfirmation);
-router.post('/:id/void', isAdmin as any, billController.voidPayment);
+router.patch('/:id/confirmation', requirePermission('bills.take') as any, billController.setConfirmation);
+router.post('/:id/void', requirePermission('bills.void') as any, billController.voidPayment);
 
 export default router;

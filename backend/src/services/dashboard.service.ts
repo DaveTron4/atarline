@@ -1,3 +1,4 @@
+import { can } from '../utils/transaction.js';
 import type { PoolClient } from 'pg';
 import { fromCents, toCents } from '../utils/money.js';
 import { localDate } from '../utils/billCycle.js';
@@ -15,13 +16,13 @@ import { listDueAccounts } from './billPayment.service.js';
 // "Store money" is counted as in the end-of-day report: sales before tax, minus refunds, plus bill payment
 // fees. Commission is for admins; with blind closing, staff don't see money totals either.
 
-export type Actor = { tenantId: string; userId: number; role?: string; costsVisible?: boolean };
+export type Actor = { tenantId: string; userId: number; role?: string; costsVisible?: boolean; permissions?: string[] };
 
 const DAYS = 14;
 
 export const getDashboard = async (db: PoolClient, actor: Actor) => {
     const { tenantId } = actor;
-    const admin = actor.role === 'admin' || actor.role === 'superadmin';
+    const admin = can(actor, 'day.history');
     const settings = (await db.query(
         'SELECT timezone, blind_close, enabled_modules FROM store_settings WHERE tenant_id = $1',
         [tenantId]
@@ -71,7 +72,7 @@ export const getDashboard = async (db: PoolClient, actor: Actor) => {
     const lastWeek = days[days.length - 8] ?? null;
 
     // ---- commission this month (admins)
-    const month = admin && actor.costsVisible !== false
+    const month = can(actor, 'money.costs') && actor.costsVisible !== false
         ? (await db.query(
             `SELECT COALESCE(SUM(commission_amount), 0) AS commission, COUNT(*) AS count
              FROM payment_history

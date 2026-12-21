@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import authController from '../controllers/auth.controller.js';
-import { verifyToken, isAdmin } from '../middleware/auth.middleware.js';
+import { verifyToken, requirePermission } from '../middleware/auth.middleware.js';
 import { requireLimit } from '../middleware/featureGate.middleware.js';
 import { rateLimit } from 'express-rate-limit';
 
@@ -22,7 +22,7 @@ const loginLimiter = rateLimit({
 router.post('/login', loginLimiter, authController.login);
 
 // Add a login to the store (enforces employee plan limit)
-router.post('/register', verifyToken as any, isAdmin as any, requireLimit('maxEmployees') as any, authController.register as any);
+router.post('/register', verifyToken as any, requirePermission('store.logins') as any, requireLimit('maxEmployees') as any, authController.register as any);
 
 const limiter = (limit: number, skipSuccessfulRequests = false) => rateLimit({
     windowMs: 15 * 60 * 1000,

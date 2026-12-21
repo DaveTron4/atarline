@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import type { PoolClient } from 'pg';
 import { HttpError } from '../utils/httpError.js';
 import { optionalText, requiredText } from '../utils/validate.js';
-import type { RequestActor } from '../utils/transaction.js';
+import { can, canGrant, type RequestActor } from '../utils/transaction.js';
 
 // ==========================================
 // Logins: passwords, password resets, and the store's list of logins
@@ -41,12 +41,6 @@ const usernameOrThrow = (value: unknown): string => {
     return name;
 };
 
-const roleOrThrow = (value: unknown): 'admin' | 'employee' => {
-    if (value === undefined || value === null || value === '') return 'employee';
-    if (value === 'admin' || value === 'employee') return value;
-    throw new HttpError(400, 'Role must be admin or employee');
-};
-
 const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
 
 /** Turns Postgres "already exists" errors into a readable 400. */
@@ -59,7 +53,7 @@ const uniqueOrThrow = (err: unknown): never => {
     throw err;
 };
 
-// ---------- The store's logins (admins) ----------
+// ---------- The store's logins (people whose role has "Manage logins") ----------
 
 export type StoreUser = {
     id: number;
@@ -68,32 +62,86 @@ export type StoreUser = {
     full_name: string | null;
     email: string | null;
     role: string;
+    role_id: number | null;
+    role_name: string | null;
+    is_owner: boolean;
     created_at: string;
     disabled_at: string | null;
 };
 
-const USER_COLUMNS = 'id, tenant_id, username, full_name, email, role, created_at, disabled_at';
+const USER_SELECT = `
+    SELECT u.id, u.tenant_id, u.username, u.full_name, u.email, u.role, u.role_id, r.name AS role_name,
+           COALESCE(r.is_owner, FALSE) AS is_owner, COALESCE(r.permissions, '{}') AS role_permissions, u.created_at, u.disabled_at
+    FROM users u LEFT JOIN roles r ON r.id = u.role_id AND r.tenant_id = u.tenant_id`;
 
-/** A login an admin may manage: in their store (any store for the superadmin), never the superadmin. */
+const selectUser = async (db: PoolClient, id: number) =>
+    (await db.query(`${USER_SELECT} WHERE u.id = $1`, [id])).rows[0] as StoreUser;
+
+/** The store's logins, Owners first (the superadmin sees every store's) */
+export const listUsers = async (db: PoolClient, actor: RequestActor) => {
+    const all = actor.role === 'superadmin';
+    const r = await db.query(
+        `${USER_SELECT.replace('FROM users u', ', t.store_name AS tenant_name FROM users u JOIN tenants t ON t.id = u.tenant_id')}
+         WHERE ($1::boolean OR u.tenant_id = $2) AND u.role <> 'superadmin'
+         ORDER BY t.store_name, (u.disabled_at IS NOT NULL), COALESCE(r.is_owner, FALSE) DESC, r.name, u.full_name, u.username`,
+        [all, actor.tenantId]
+    );
+    return r.rows as StoreUser[];
+};
+
+/** A login someone may manage: in their store (any store for the superadmin), never the superadmin. */
 const managedUser = async (db: PoolClient, actor: RequestActor, id: number) => {
     const all = actor.role === 'superadmin';
     const r = await db.query(
-        `SELECT ${USER_COLUMNS} FROM users WHERE id = $1 AND ($2::boolean OR tenant_id = $3) FOR UPDATE`,
+        `${USER_SELECT} WHERE u.id = $1 AND ($2::boolean OR u.tenant_id = $3) FOR UPDATE OF u`,
         [id, all, actor.tenantId]
     );
-    const user = r.rows[0] as StoreUser | undefined;
-    if (!user || user.role === 'superadmin') throw new HttpError(404, 'Login not found');
-    return user;
+    const row = r.rows[0];
+    if (!row || row.role === 'superadmin') throw new HttpError(404, 'Login not found');
+    // Someone whose role can do things yours can't (an Owner, for a Manager): hands off their login
+    if (!canGrant(actor, row.role_permissions, row.is_owner)) throw new HttpError(403, BEYOND);
+    const { role_permissions, ...user } = row;
+    return user as StoreUser;
 };
 
-/** Stops the change if it would leave the store with no admin who can log in. */
-const keepAnAdmin = async (db: PoolClient, user: StoreUser) => {
+/**
+ * The role a login gets: { role_id } (one of the store's roles), or the older { role: 'admin' | 'employee' }
+ * (the Owner role, or Cashier). Returns null when neither is given.
+ */
+const pickRole = async (db: PoolClient, tenantId: string, body: Record<string, unknown>) => {
+    if (body.role_id !== undefined && body.role_id !== null && body.role_id !== '') {
+        const id = Number(body.role_id);
+        const r = Number.isInteger(id) && id > 0
+            ? await db.query('SELECT id, is_owner, permissions FROM roles WHERE id = $1 AND tenant_id = $2', [id, tenantId])
+            : { rows: [] };
+        if (!r.rows[0]) throw new HttpError(400, 'Pick one of the store\'s roles');
+        return r.rows[0] as { id: number; is_owner: boolean; permissions: string[] };
+    }
+    if (body.role === undefined || body.role === null || body.role === '') return null;
+    if (body.role !== 'admin' && body.role !== 'employee') throw new HttpError(400, 'Pick one of the store\'s roles');
     const r = await db.query(
-        `SELECT COUNT(*)::int AS n FROM users
-         WHERE tenant_id = $1 AND role = 'admin' AND disabled_at IS NULL AND id <> $2`,
+        `SELECT id, is_owner, permissions FROM roles WHERE tenant_id = $1
+         ORDER BY CASE WHEN $2 THEN NOT is_owner ELSE is_owner OR LOWER(name) <> 'cashier' END, cardinality(permissions), id
+         LIMIT 1`,
+        [tenantId, body.role === 'admin']
+    );
+    if (!r.rows[0]) throw new HttpError(400, 'Pick one of the store\'s roles');
+    return r.rows[0] as { id: number; is_owner: boolean; permissions: string[] };
+};
+
+const BEYOND = 'That login\'s role can do things yours can\'t. Ask an Owner.';
+const grantableOrThrow = (actor: RequestActor, role: { is_owner: boolean; permissions: string[] }) => {
+    if (!canGrant(actor, role.permissions, role.is_owner)) throw new HttpError(403, 'That role can do things yours can\'t. Ask an Owner.');
+};
+
+/** Stops the change if it would leave the store with no Owner who can log in. */
+const keepAnOwner = async (db: PoolClient, user: StoreUser) => {
+    const r = await db.query(
+        `SELECT COUNT(*)::int AS n FROM users u JOIN roles r ON r.id = u.role_id
+         WHERE u.tenant_id = $1 AND r.is_owner AND u.disabled_at IS NULL AND u.id <> $2`,
         [user.tenant_id, user.id]
     );
-    if (r.rows[0].n === 0) throw new HttpError(400, 'The store needs at least one admin who can log in');
+    if (r.rows[0].n === 0) throw new HttpError(400, 'The store needs at least one Owner who can log in');
 };
 
 export const createUser = async (db: PoolClient, actor: RequestActor, body: Record<string, unknown>) => {
@@ -102,38 +150,38 @@ export const createUser = async (db: PoolClient, actor: RequestActor, body: Reco
     const password = passwordOrThrow(body.password);
     const fullName = optionalText(body.full_name ?? body.fullName, 'Name', 100);
     const email = optionalEmail(body.email);
-    const role = roleOrThrow(body.role);
+    const role = await pickRole(db, tenantId, body);   // none given: the database picks Cashier (migration 015)
+    if (role) grantableOrThrow(actor, role);
 
     const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     try {
         const r = await db.query(
-            `INSERT INTO users (tenant_id, username, password_hash, full_name, email, role)
-             VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${USER_COLUMNS}`,
-            [tenantId, username, hash, fullName, email, role]
+            `INSERT INTO users (tenant_id, username, password_hash, full_name, email, role, role_id)
+             VALUES ($1, $2, $3, $4, $5, 'employee', $6) RETURNING id`,
+            [tenantId, username, hash, fullName, email, role?.id ?? null]
         );
-        return r.rows[0] as StoreUser;
+        return selectUser(db, r.rows[0].id);
     } catch (err) {
         return uniqueOrThrow(err);
     }
 };
 
-/** Name, email and role. Admins can't change their own role, so a store can't lock itself out. */
+/** Name, email and role. Nobody changes their own role, so a store can't lock itself out. */
 export const updateUser = async (db: PoolClient, actor: RequestActor, id: number, body: Record<string, unknown>) => {
     const user = await managedUser(db, actor, id);
     const fullName = body.full_name !== undefined ? optionalText(body.full_name, 'Name', 100) : user.full_name;
     const email = body.email !== undefined ? optionalEmail(body.email) : user.email;
-    const role = body.role !== undefined ? roleOrThrow(body.role) : (user.role as 'admin' | 'employee');
+    const role = await pickRole(db, user.tenant_id, body);
+    const roleId = role?.id ?? user.role_id;
 
-    if (role !== user.role) {
-        if (user.id === actor.userId) throw new HttpError(400, 'You can\'t change your own role. Ask another admin.');
-        if (user.role === 'admin' && !user.disabled_at) await keepAnAdmin(db, user);
+    if (roleId !== user.role_id) {
+        if (user.id === actor.userId) throw new HttpError(400, 'You can\'t change your own role. Ask an Owner.');
+        grantableOrThrow(actor, role!);
+        if (user.is_owner && !role?.is_owner && !user.disabled_at) await keepAnOwner(db, user);
     }
     try {
-        const r = await db.query(
-            `UPDATE users SET full_name = $2, email = $3, role = $4 WHERE id = $1 RETURNING ${USER_COLUMNS}`,
-            [user.id, fullName, email, role]
-        );
-        return r.rows[0] as StoreUser;
+        await db.query('UPDATE users SET full_name = $2, email = $3, role_id = $4 WHERE id = $1', [user.id, fullName, email, roleId]);
+        return selectUser(db, user.id);
     } catch (err) {
         return uniqueOrThrow(err);
     }
@@ -153,14 +201,13 @@ export const setUserPassword = async (db: PoolClient, actor: RequestActor, id: n
 export const setUserDisabled = async (db: PoolClient, actor: RequestActor, id: number, disabled: boolean) => {
     const user = await managedUser(db, actor, id);
     if (user.id === actor.userId) throw new HttpError(400, 'You can\'t turn off your own login');
-    if (disabled && user.role === 'admin' && !user.disabled_at) await keepAnAdmin(db, user);
-    const r = await db.query(
-        `UPDATE users SET disabled_at = ${disabled ? 'COALESCE(disabled_at, NOW())' : 'NULL'}
-         WHERE id = $1 RETURNING ${USER_COLUMNS}`,
+    if (disabled && user.is_owner && !user.disabled_at) await keepAnOwner(db, user);
+    await db.query(
+        `UPDATE users SET disabled_at = ${disabled ? 'COALESCE(disabled_at, NOW())' : 'NULL'} WHERE id = $1`,
         [user.id]
     );
     if (disabled) await db.query('UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL', [user.id]);
-    return r.rows[0] as StoreUser;
+    return selectUser(db, user.id);
 };
 
 // ---------- My account ----------
@@ -168,8 +215,9 @@ export const setUserDisabled = async (db: PoolClient, actor: RequestActor, id: n
 const loadSelf = async (db: PoolClient, actor: RequestActor) => {
     const r = await db.query(
         `SELECT u.id, u.tenant_id, u.username, u.full_name, u.email, u.role, u.password_hash, t.subdomain,
-                u.cost_pin_hash, u.cost_pin_failures, u.cost_pin_locked_until
+                u.cost_pin_hash, u.cost_pin_failures, u.cost_pin_locked_until, u.role_id, r.name AS role_name
          FROM users u JOIN tenants t ON t.id = u.tenant_id
+         LEFT JOIN roles r ON r.id = u.role_id AND r.tenant_id = u.tenant_id
          WHERE u.id = $1 AND u.tenant_id = $2 FOR UPDATE OF u`,
         [actor.userId, actor.tenantId]
     );
@@ -186,12 +234,13 @@ export const getMe = async (db: PoolClient, actor: RequestActor) => {
     const me = await loadSelf(db, actor);
     return {
         username: me.username, full_name: me.full_name, email: me.email, role: me.role, store_id: me.subdomain,
+        role_id: me.role_id, role_name: me.role_name, permissions: actor.permissions ?? [],
         has_cost_pin: !!me.cost_pin_hash,
     };
 };
 
-// ---------- Cost PIN (admins) ----------
-// With a PIN, this admin's costs, commissions and profit stay hidden until the PIN is typed, then show for
+// ---------- Cost PIN (logins whose role has "See costs") ----------
+// With a PIN, this login's costs, commissions and profit stay hidden until the PIN is typed, then show for
 // 15 minutes (utils/costUnlock.ts). Setting or removing it needs the login password.
 
 const COST_PIN_TRIES = 5;
@@ -202,13 +251,13 @@ const costPinOrThrow = (value: unknown): string => {
     return value;
 };
 
-const adminOnly = (me: { role: string }) => {
-    if (me.role !== 'admin' && me.role !== 'superadmin') throw new HttpError(403, 'Only admins have a cost PIN');
+const adminOnly = (actor: RequestActor) => {
+    if (!can(actor, 'money.costs')) throw new HttpError(403, 'Only people who can see costs have a cost PIN');
 };
 
 export const setCostPin = async (db: PoolClient, actor: RequestActor, body: Record<string, unknown>) => {
     const me = await loadSelf(db, actor);
-    adminOnly(me);
+    adminOnly(actor);
     await checkCurrentPassword(body.current_password, me.password_hash);
     const pin = costPinOrThrow(body.pin);
     const hash = await bcrypt.hash(pin, BCRYPT_ROUNDS);
@@ -222,7 +271,7 @@ export const setCostPin = async (db: PoolClient, actor: RequestActor, body: Reco
 
 export const removeCostPin = async (db: PoolClient, actor: RequestActor, body: Record<string, unknown>) => {
     const me = await loadSelf(db, actor);
-    adminOnly(me);
+    adminOnly(actor);
     await checkCurrentPassword(body.current_password, me.password_hash);
     await db.query(
         'UPDATE users SET cost_pin_hash = NULL, cost_pin_set_at = $2, cost_pin_failures = 0, cost_pin_locked_until = NULL WHERE id = $1',
@@ -234,7 +283,7 @@ export const removeCostPin = async (db: PoolClient, actor: RequestActor, body: R
 /** Check the PIN. 5 wrong in a row: no more tries for 15 minutes. Returns whether it was right. */
 export const checkCostPin = async (db: PoolClient, actor: RequestActor, body: Record<string, unknown>) => {
     const me = await loadSelf(db, actor);
-    adminOnly(me);
+    adminOnly(actor);
     if (!me.cost_pin_hash) throw new HttpError(400, 'You have no cost PIN. Costs are always shown to you.');
     if (me.cost_pin_locked_until && new Date(me.cost_pin_locked_until) > new Date()) {
         throw new HttpError(429, `Too many wrong PINs. Try again in ${COST_PIN_LOCK_MINUTES} minutes.`);

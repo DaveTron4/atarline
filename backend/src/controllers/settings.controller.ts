@@ -98,6 +98,7 @@ const validateSettings = (body: any): string | null => {
     if (body.drawer_start_mode !== undefined && !['fixed', 'carry_over'].includes(body.drawer_start_mode)) {
         return "drawer_start_mode must be 'fixed' or 'carry_over'";
     }
+    // day_close_by is no longer used (who can close the day is part of each role, migration 015); kept so older apps can still save
     if (body.day_close_by !== undefined && !['anyone', 'admins'].includes(body.day_close_by)) {
         return "day_close_by must be 'anyone' or 'admins'";
     }
@@ -159,7 +160,7 @@ const validateSettings = (body: any): string | null => {
     return null;
 };
 
-// PUT /api/settings — admins only. Send only the fields to change.
+// PUT /api/settings — "Store settings". Send only the fields to change.
 const updateSettings = async (req: AuthRequest, res: Response) => {
     if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 

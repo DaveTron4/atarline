@@ -1,3 +1,4 @@
+import { can } from '../utils/transaction.js';
 import type { PoolClient } from 'pg';
 import { HttpError } from '../utils/httpError.js';
 import { fromCents, toCents } from '../utils/money.js';
@@ -16,12 +17,13 @@ import { localDate } from '../utils/billCycle.js';
 // Then the cash drawer: starting cash + cash taken in (sales and bills) - cash paid out = what should be
 // there; the count at closing gives over/short. A closed day keeps a snapshot of its totals.
 // Each store chooses (store_settings): how a day starts (a fixed amount, or what was left at the last close),
-// who can close the day (anyone or admins), and blind closing (staff count without seeing the expected cash).
+// and blind closing (people who can't see past days count without seeing the expected cash).
+// Who can close the day, change a closed day and see totals per person comes from their role (config/permissions.ts).
 // All amounts are worked out in cents and returned as numbers in dollars.
 
-export type Actor = { tenantId: string; userId: number; role?: string; costsVisible?: boolean };
+export type Actor = { tenantId: string; userId: number; role?: string; costsVisible?: boolean; permissions?: string[] };
 
-const isAdmin = (actor: Actor) => actor.role === 'admin' || actor.role === 'superadmin';
+const manages = (actor: Actor) => can(actor, 'day.history');
 const isCash = (method: string | null | undefined) => (method ?? '').trim().toLowerCase() === 'cash';
 const sumCents = (rows: any[], key: string) => rows.reduce((s, r) => s + toCents(r[key]), 0);
 
@@ -31,7 +33,7 @@ const onDay = (column: string) =>
 
 const storeClock = async (db: PoolClient, tenantId: string) => {
     const res = await db.query(
-        `SELECT timezone, drawer_starting_cash, drawer_start_mode, day_close_by, blind_close
+        `SELECT timezone, drawer_starting_cash, drawer_start_mode, blind_close
          FROM store_settings WHERE tenant_id = $1`,
         [tenantId]
     );
@@ -42,7 +44,6 @@ const storeClock = async (db: PoolClient, tenantId: string) => {
         today: localDate(timezone),
         startingCashCents: toCents(row.drawer_starting_cash),
         startMode: (row.drawer_start_mode ?? 'fixed') as 'fixed' | 'carry_over',
-        closeBy: (row.day_close_by ?? 'anyone') as 'anyone' | 'admins',
         blind: row.blind_close === true,
     };
 };
@@ -62,8 +63,8 @@ const startingCashFor = async (db: PoolClient, tenantId: string, day: string, cl
     return clock.startingCashCents;
 };
 
-const canClose = (actor: Actor, clock: Clock, alreadyClosed: boolean) =>
-    isAdmin(actor) || (!alreadyClosed && clock.closeBy === 'anyone');
+const canClose = (actor: Actor, alreadyClosed: boolean) =>
+    can(actor, alreadyClosed ? 'day.edit' : 'day.close');
 
 const pickDay = (value: unknown, today: string): string => {
     const day = optionalDay(value, 'day') ?? today;
@@ -223,17 +224,17 @@ const buildReport = async (db: PoolClient, tenantId: string, day: string, timezo
 
 type Report = Awaited<ReturnType<typeof buildReport>>;
 
-/** Staff see the money they handle; what the store earns from carriers and per-person totals are for admins. */
+/** Everyone sees the money they handle; what the store earns from carriers needs "See costs, profit and commissions", per-person totals "See totals and history". */
 const forRole = <T extends Partial<Report>>(report: T, actor: Actor): T => {
-    if (isAdmin(actor) && actor.costsVisible !== false) return report;
+    const seesCommission = can(actor, 'money.costs') && actor.costsVisible !== false;
+    if (seesCommission && manages(actor)) return report;
     const copy: any = structuredClone(report);
-    if (copy.split) delete copy.split.commission_expected;
-    if (copy.bill_payments) {
+    if (!seesCommission && copy.split) delete copy.split.commission_expected;
+    if (!seesCommission && copy.bill_payments) {
         delete copy.bill_payments.commission;
         copy.bill_payments.by_carrier = copy.bill_payments.by_carrier.map(({ commission, ...rest }: any) => rest);
     }
-    // An admin with costs locked still sees per-person totals; only commission is hidden
-    if (!isAdmin(actor)) delete copy.by_employee;
+    if (!manages(actor)) delete copy.by_employee;
     return copy;
 };
 
@@ -261,11 +262,11 @@ export const getDayReport = async (db: PoolClient, actor: Actor, dayInput: unkno
     const day = pickDay(dayInput, clock.today);
     const close = await getClose(db, actor.tenantId, day);
     const openingCents = close ? toCents(close.opening_cash) : await startingCashFor(db, actor.tenantId, day, clock);
-    const preferences = { start_mode: clock.startMode, close_by: clock.closeBy, blind_close: clock.blind };
-    const can_close = canClose(actor, clock, !!close);
+    const preferences = { start_mode: clock.startMode, blind_close: clock.blind };
+    const can_close = canClose(actor, !!close);
 
-    // Blind close: staff only count the drawer. No totals, so the count isn't steered by them.
-    if (clock.blind && !isAdmin(actor)) {
+    // Blind close: people who can't see past days only count the drawer. No totals, so the count isn't steered by them.
+    if (clock.blind && !manages(actor)) {
         return {
             day,
             timezone: clock.timezone,
@@ -323,15 +324,15 @@ export const getDayReport = async (db: PoolClient, actor: Actor, dayInput: unkno
 
 /**
  * Close the day: { counted_cash, opening_cash?, cash_out?, deposit?, note? }.
- * Who can close is a store setting (anyone or admins); changing a closed day is for admins.
+ * Closing needs "Close the day"; changing a closed day needs "Change a closed day".
  */
 export const closeDay = async (db: PoolClient, actor: Actor, dayInput: unknown, body: any) => {
     const clock = await storeClock(db, actor.tenantId);
     const day = pickDay(dayInput ?? body?.day, clock.today);
 
     const existing = await getClose(db, actor.tenantId, day, true);
-    if (existing && !isAdmin(actor)) throw new HttpError(409, 'This day is already closed. An admin can change it.');
-    if (!canClose(actor, clock, !!existing)) throw new HttpError(403, 'Only an admin can close the day at this store');
+    if (existing && !can(actor, 'day.edit')) throw new HttpError(409, 'This day is already closed. Ask someone who can change a closed day.');
+    if (!canClose(actor, !!existing)) throw new HttpError(403, 'Your role doesn\'t allow closing the day');
 
     if (body?.counted_cash === undefined || body?.counted_cash === null || body?.counted_cash === '') {
         throw new HttpError(400, 'Count the cash in the drawer and enter the total');

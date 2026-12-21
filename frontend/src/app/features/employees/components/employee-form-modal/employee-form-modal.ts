@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { EmployeeService } from '../../../../core/services/employee';
 import { User } from '../../../../shared/models/user.interface';
 import { environment } from '../../../../../environments/environment';
+import { RolePicker } from '../role-picker/role-picker';
+import type { PermissionGroup, Role } from '../../../../core/permissions/permissions';
 
 interface Tenant {
   id: string;
@@ -10,10 +12,11 @@ interface Tenant {
   subdomain: string;
 }
 
-// Add a login (admins). The email is optional but lets the person reset a forgotten password themselves.
+// Add a login ("Logins and roles"), with one of the store's roles. The email is optional but lets the person reset a forgotten password themselves.
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-employee-form-modal',
+  imports: [RolePicker],
   template: `
     <div class="modal-overlay" (click)="close.emit()">
       <div class="modal-box max-w-xl" role="dialog" aria-modal="true" aria-labelledby="add-emp-title" (click)="$event.stopPropagation()">
@@ -53,15 +56,20 @@ interface Tenant {
 
           <fieldset class="sm:col-span-2">
             <legend class="mb-2 font-semibold text-ink">What can they do?</legend>
-            <div class="grid gap-2 sm:grid-cols-2" role="radiogroup">
-              @for (r of roles; track r.value) {
-                <button type="button" role="radio" [attr.aria-checked]="role() === r.value" (click)="role.set(r.value)"
-                        class="choice text-left" [class.choice-selected]="role() === r.value">
-                  <span class="block font-semibold">{{ r.label }}</span>
-                  <span class="block text-sm text-muted">{{ r.help }}</span>
-                </button>
-              }
-            </div>
+            @if (isSuperAdmin) {
+              <div class="grid gap-2 sm:grid-cols-2" role="radiogroup">
+                @for (r of legacyRoles; track r.value) {
+                  <button type="button" role="radio" [attr.aria-checked]="role() === r.value" (click)="role.set(r.value)"
+                          class="choice text-left" [class.choice-selected]="role() === r.value">
+                    <span class="block font-semibold">{{ r.label }}</span>
+                    <span class="block text-sm text-muted">{{ r.help }}</span>
+                  </button>
+                }
+              </div>
+            } @else {
+              <app-role-picker [roles]="roles" [groups]="groups" [value]="roleId()" label="Role" (pick)="roleId.set($event)" />
+              <p class="mt-2 text-sm text-muted">Change what each role can do under Roles.</p>
+            }
           </fieldset>
 
           <div class="flex justify-end gap-2 sm:col-span-2">
@@ -76,15 +84,18 @@ interface Tenant {
 })
 export class EmployeeFormModal implements OnInit {
   @Input() isSuperAdmin = false;
+  /** The store's roles (not used by the superadmin, who adds Owners or Cashiers to any store) */
+  @Input() roles: Role[] = [];
+  @Input() groups: PermissionGroup[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() created = new EventEmitter<User>();
 
   private employeeService = inject(EmployeeService);
   private http = inject(HttpClient);
 
-  roles = [
-    { value: 'employee', label: 'Staff', help: 'Sales, repairs, bill pay and customers.' },
-    { value: 'admin', label: 'Admin', help: 'Also prices, settings, reports and employees.' },
+  legacyRoles = [
+    { value: 'employee', label: 'Cashier', help: 'Sales, repairs, bill pay and customers.' },
+    { value: 'admin', label: 'Owner', help: 'Everything, including settings and logins.' },
   ];
 
   tenants = signal<Tenant[]>([]);
@@ -95,11 +106,16 @@ export class EmployeeFormModal implements OnInit {
   password = signal('');
   show = signal(false);
   role = signal('employee');
+  roleId = signal<number | null>(null);
   saving = signal(false);
   error = signal<string | null>(null);
 
   ngOnInit() {
     if (this.isSuperAdmin) this.loadTenants();
+    // New logins start as Cashiers (or the store's smallest role)
+    const start = this.roles.find((r) => r.name.toLowerCase() === 'cashier') ??
+      [...this.roles].filter((r) => !r.is_owner).sort((a, b) => a.permissions.length - b.permissions.length)[0];
+    this.roleId.set(start?.id ?? null);
   }
 
   private loadTenants() {
@@ -126,7 +142,7 @@ export class EmployeeFormModal implements OnInit {
         username: this.username().trim(),
         email: this.email().trim() || undefined,
         password: this.password(),
-        role: this.role(),
+        ...(this.isSuperAdmin ? { role: this.role() } : this.roleId() ? { role_id: this.roleId()! } : {}),
         ...(this.isSuperAdmin ? { tenant_id: this.tenantId() } : {}),
       })
       .subscribe({

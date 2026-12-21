@@ -12,11 +12,15 @@
     }
   </div>
 
-  @if (isAdmin()) {
+  @if (can('day.history') || can('store.settings')) {
     <div class="tab-nav" role="tablist">
       <button type="button" role="tab" class="tab-button" [class.active]="view() === 'day'" [attr.aria-selected]="view() === 'day'" (click)="showView('day')">Day</button>
-      <button type="button" role="tab" class="tab-button" [class.active]="view() === 'history'" [attr.aria-selected]="view() === 'history'" (click)="showView('history')">History</button>
-      <button type="button" role="tab" class="tab-button" [class.active]="view() === 'setup'" [attr.aria-selected]="view() === 'setup'" (click)="showView('setup')">Setup</button>
+      @if (can('day.history')) {
+        <button type="button" role="tab" class="tab-button" [class.active]="view() === 'history'" [attr.aria-selected]="view() === 'history'" (click)="showView('history')">History</button>
+      }
+      @if (can('store.settings')) {
+        <button type="button" role="tab" class="tab-button" [class.active]="view() === 'setup'" [attr.aria-selected]="view() === 'setup'" (click)="showView('setup')">Setup</button>
+      }
     </div>
   }
 
@@ -57,7 +61,7 @@
         <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           Something on this day changed after it was closed (for example a bill payment was voided), so the cash
           expected is now {{ money(r.drawer.expected) }} instead of {{ money($safeNavigationMigration(r.close?.expected_cash)) }}.
-          @if (isAdmin()) { Update the close to record it. }
+          @if (can('day.edit')) { Update the close to record it. }
         </div>
       }
       @if (r.bill_payments.missing_confirmation > 0) {
@@ -310,7 +314,7 @@
                 }
               </table>
               @if (c.note) { <p class="text-sm text-gray-600">Note: {{ c.note }}</p> }
-              @if (isAdmin()) {
+              @if (can('day.edit')) {
                 <button type="button" class="btn-outline w-full" (click)="editing.set(true)">Change the close</button>
               }
             } @else if (blindReport()?.close; as c) {
@@ -382,7 +386,7 @@
   }
 
   @if (view() === 'setup') {
-    <!-- ============ SETUP (admins): how this store closes the day ============ -->
+    <!-- ============ SETUP (store settings): how this store closes the day ============ -->
     <form class="panel max-w-2xl space-y-5" (submit)="$event.preventDefault(); saveSetup()">
       <fieldset class="space-y-2">
         <legend class="mb-1 font-semibold text-gray-900">How each day starts</legend>
@@ -402,26 +406,22 @@
         <p class="pl-6 text-xs text-gray-500">Either way, the starting cash can be changed for a given day when closing.</p>
       </fieldset>
 
-      <fieldset class="space-y-2">
-        <legend class="mb-1 font-semibold text-gray-900">Who can close the day</legend>
-        <label class="flex items-start gap-2 text-sm">
-          <input type="radio" name="closeBy" class="mt-1" [checked]="closeBy() === 'anyone'" (change)="closeBy.set('anyone')" />
-          <span><span class="font-medium">Anyone on staff</span>
-            <span class="block text-gray-500">Whoever closes the store counts the drawer. Only admins can change a day once it's closed.</span></span>
-        </label>
-        <label class="flex items-start gap-2 text-sm">
-          <input type="radio" name="closeBy" class="mt-1" [checked]="closeBy() === 'admins'" (change)="closeBy.set('admins')" />
-          <span><span class="font-medium">Admins only</span></span>
-        </label>
-      </fieldset>
+      <div class="text-sm">
+        <p class="mb-1 font-semibold text-gray-900">Who can close the day</p>
+        <p class="text-gray-500">
+          That's part of each role: "Close the day", "Change a closed day" and "See totals and history".
+          @if (can('store.logins')) { Change them in <a routerLink="/employees" [queryParams]="{ tab: 'roles' }" class="text-primary hover:underline">Employees → Roles</a>. }
+          @else { Ask the store's owner to change them. }
+        </p>
+      </div>
 
       <fieldset class="space-y-2">
         <legend class="mb-1 font-semibold text-gray-900">Blind count</legend>
         <label class="flex items-start gap-2 text-sm">
           <input type="checkbox" class="mt-1" [checked]="blindClose()" (change)="blindClose.set($any($event.target).checked)" />
-          <span><span class="font-medium">Staff count the drawer without seeing how much should be there</span>
-            <span class="block text-gray-500">They only see the count form, not the day's totals. Admins always see everything, including
-              whether the drawer was over or short. Many stores use this so the count is honest.</span></span>
+          <span><span class="font-medium">Count the drawer without seeing how much should be there</span>
+            <span class="block text-gray-500">People whose role doesn't have "See totals and history" only get the count form, not the day's totals.
+              Roles with it see everything, including whether the drawer was over or short. Many stores use this so the count is honest.</span></span>
         </label>
       </fieldset>
 

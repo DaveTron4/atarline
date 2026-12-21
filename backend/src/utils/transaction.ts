@@ -4,8 +4,20 @@ import type { AuthRequest } from '../models/authRequest.interface.js';
 import { pool } from '../config/database.js';
 import { HttpError } from './httpError.js';
 import { logError } from '../config/errorReporting.js';
+import { ALL_PERMISSIONS, type Permission } from '../config/permissions.js';
 
-export type RequestActor = { tenantId: string; userId: number; role: string; costsVisible?: boolean };
+export type RequestActor = { tenantId: string; userId: number; role: string; costsVisible?: boolean; permissions?: string[] };
+
+/** The login's role allows this (Owners and the superadmin can do everything) */
+export const can = (actor: { role?: string; permissions?: string[] }, permission: Permission) =>
+    actor.role === 'superadmin' || !!actor.permissions?.includes(permission);
+
+/**
+ * No one gives out more than they have: a role, or a login's role, can only be given, changed or managed by
+ * someone whose own role has all of its permissions (so only Owners manage Owners).
+ */
+export const canGrant = (actor: { role?: string; permissions?: string[] }, permissions: readonly string[], isOwner = false) =>
+    actor.role === 'superadmin' || (isOwner ? ALL_PERMISSIONS : permissions).every((p) => actor.permissions?.includes(p));
 
 export type TransactionHandler = (db: PoolClient, actor: RequestActor, req: AuthRequest) => Promise<unknown>;
 
@@ -18,7 +30,6 @@ const ADMIN_ONLY_FIELDS = new Set([
 // What can't be changed without seeing it: a locked admin's save keeps the current cost (fields not sent keep their value)
 const COST_INPUT_FIELDS = ['cost', 'commission_type', 'commission_value'];
 
-export const canSeeCosts = (role: string) => role === 'admin' || role === 'superadmin';
 
 /** Thrown by admin pages that are all about money earned (the commission report) while costs are locked */
 export const requireCostsVisible = (actor: RequestActor) => {
@@ -40,8 +51,9 @@ export const withoutCosts = (value: unknown): unknown => {
 export const inTransaction = (handler: TransactionHandler, successStatus = 200) =>
     async (req: AuthRequest, res: Response) => {
         if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-        const costsVisible = req.user.costs_visible ?? canSeeCosts(req.user.role);
-        const actor = { tenantId: req.user.tenant_id, userId: req.user.id, role: req.user.role, costsVisible };
+        const permissions = req.user.permissions ?? [];
+        const costsVisible = req.user.costs_visible ?? permissions.includes('money.costs');
+        const actor = { tenantId: req.user.tenant_id, userId: req.user.id, role: req.user.role, costsVisible, permissions };
         if (!costsVisible && req.body && typeof req.body === 'object' && !Array.isArray(req.body)) {
             for (const field of COST_INPUT_FIELDS) delete req.body[field];
         }

@@ -1,3 +1,4 @@
+import type { Permission } from '../../../../core/permissions/permissions';
 import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
@@ -61,7 +62,7 @@ export class Checkout {
 
   scanInput = viewChild<ElementRef<HTMLInputElement>>('scan');
 
-  isAdmin = computed(() => ['admin', 'superadmin'].includes(this.authService.currentUser()?.role ?? ''));
+  can = (permission: Permission) => this.authService.can(permission);
   view = signal<View>('register');
   error = signal<string | null>(null);
   notice = signal<string | null>(null);
@@ -335,7 +336,7 @@ export class Checkout {
   }
 
   setPrice(line: CartLine, value: string) {
-    if (line.kind !== 'repair' && !this.isAdmin()) return; // the server refuses it too
+    if (line.kind !== 'repair' && !this.can('sales.price')) return; // the server refuses it too
     const cents = toCents(value);
     if (!Number.isFinite(cents) || cents < 0 || value === '') return;
     if (line.kind === 'repair' && (cents === 0 || cents > line.listCents)) {

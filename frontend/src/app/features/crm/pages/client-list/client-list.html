@@ -5,7 +5,7 @@
       <p class="page-subtitle">Find a customer to see their repairs, bills and purchases.</p>
     </div>
     <div class="flex flex-wrap gap-2">
-      @if (isAdmin()) {
+      @if (can('inventory.import')) {
         <a routerLink="/import" [queryParams]="{ type: 'customers' }" class="btn-outline">Import from spreadsheet</a>
       }
       <button type="button" class="btn-primary-action" (click)="openCreateModal()">

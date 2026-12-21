@@ -12,31 +12,31 @@ const lookup = inTransaction((db, actor, req) => products.lookupCode(db, actor.t
 // GET /api/products/:id
 const getProductById = inTransaction((db, actor, req) => products.getProduct(db, actor.tenantId, idParam(req)));
 
-// POST /api/products  (admins)
+// POST /api/products  (needs a role permission: see the route)
 const createProduct = inTransaction((db, actor, req) => products.createProduct(db, actor.tenantId, req.body), 201);
 
-// PUT /api/products/:id  (admins)
+// PUT /api/products/:id  (needs a role permission: see the route)
 const updateProductById = inTransaction((db, actor, req) => products.updateProduct(db, actor.tenantId, idParam(req), req.body));
 
-// DELETE /api/products/:id  (admins) — archives it
+// DELETE /api/products/:id  (needs a role permission: see the route) — archives it
 const deleteProductById = inTransaction((db, actor, req) => products.archiveProduct(db, actor.tenantId, idParam(req)));
 
-// POST /api/products/:id/barcode  (admins) — gives a product without a barcode the store's next own code
+// POST /api/products/:id/barcode  (needs a role permission: see the route) — gives a product without a barcode the store's next own code
 const makeBarcode = inTransaction((db, actor, req) => products.assignStoreBarcode(db, actor.tenantId, idParam(req)));
 
-// POST /api/products/:id/stock  { add } or { set_quantity }  (admins)
+// POST /api/products/:id/stock  { add } or { set_quantity }  (needs a role permission: see the route)
 const adjustStock = inTransaction((db, actor, req) => products.adjustStock(db, actor.tenantId, idParam(req), req.body));
 
 // GET /api/products/:id/units?status=in_stock|sold|removed
 const listUnits = inTransaction((db, actor, req) => products.listUnits(db, actor.tenantId, idParam(req), req.query['status']));
 
-// POST /api/products/:id/units  { imeis: [], condition, carrier_lock, color, storage, cost, price }  (admins)
+// POST /api/products/:id/units  { imeis: [], condition, carrier_lock, color, storage, cost, price }  (needs a role permission: see the route)
 const receiveUnits = inTransaction((db, actor, req) => products.receiveUnits(db, actor, idParam(req), req.body), 201);
 
-// PUT /api/products/units/:unitId  (admins)
+// PUT /api/products/units/:unitId  (needs a role permission: see the route)
 const updateUnit = inTransaction((db, actor, req) => products.updateUnit(db, actor.tenantId, idParam(req, 'unitId'), req.body));
 
-// POST /api/products/units/:unitId/remove  { reason }  (admins)
+// POST /api/products/units/:unitId/remove  { reason }  (needs a role permission: see the route)
 const removeUnit = inTransaction((db, actor, req) => products.removeUnit(db, actor.tenantId, idParam(req, 'unitId'), req.body));
 
 export default {

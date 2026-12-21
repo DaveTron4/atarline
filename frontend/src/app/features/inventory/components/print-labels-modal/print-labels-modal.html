@@ -36,7 +36,7 @@
               <input type="number" min="0" max="500" class="w-20 text-center" [value]="r.copies" (change)="setCopies(r, +$any($event.target).value)" aria-label="Labels" />
               <button type="button" class="h-11 w-11 rounded-[10px] border border-line-strong text-lg font-bold hover:bg-surface-2" aria-label="One more" (click)="setCopies(r, r.copies + 1)">+</button>
             </div>
-          } @else if (isAdmin()) {
+          } @else if (can('inventory.edit')) {
             <button type="button" class="btn-outline" [disabled]="making() === r.product.id" (click)="makeBarcode(r)">
               {{ making() === r.product.id ? 'Making…' : 'Make a barcode' }}
             </button>
@@ -46,7 +46,7 @@
         </li>
       }
     </ul>
-    @if (isAdmin() && withoutBarcode().length > 1) {
+    @if (can('inventory.edit') && withoutBarcode().length > 1) {
       <button type="button" class="btn-quiet mt-2" (click)="makeAll()">Make barcodes for all {{ withoutBarcode().length }}</button>
     }
 

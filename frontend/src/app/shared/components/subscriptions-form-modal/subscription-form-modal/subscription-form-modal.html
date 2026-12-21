@@ -11,7 +11,7 @@
           <option [ngValue]="null" disabled>Choose…</option>
           @for (c of carriers(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
         </select>
-        @if (carriers().length === 0) { <span class="text-xs font-normal text-amber-700">No carriers yet: an admin adds them under Bill pay → Setup.</span> }
+        @if (carriers().length === 0) { <span class="text-xs font-normal text-amber-700">No carriers yet: they're added under Bill pay → Setup.</span> }
       </label>
       <label class="field">Phone / account number
         <input formControlName="account_number" autocomplete="off" inputmode="tel" />

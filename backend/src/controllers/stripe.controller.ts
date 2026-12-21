@@ -170,9 +170,8 @@ const createBillingPortalSession = async (req: AuthRequest, res: Response) => {
         try {
             if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
 
-            // Only admins can manage billing
-            if (req.user.role !== 'admin') {
-            return res.status(403).json({ error: 'Only admins can manage billing' });
+            if (!req.user.permissions?.includes('store.billing')) {
+            return res.status(403).json({ error: "Your role doesn't allow managing the store's plan" });
             }
 
             // Get tenant's Stripe customer ID

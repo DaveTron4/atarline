@@ -1,3 +1,4 @@
+import type { Permission } from '../../../../core/permissions/permissions';
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -35,7 +36,7 @@ export class EndOfDay {
   shortDate = shortDate;
   denominations = DENOMINATIONS;
 
-  isAdmin = computed(() => ['admin', 'superadmin'].includes(this.authService.currentUser()?.role ?? ''));
+  can = (permission: Permission) => this.authService.can(permission);
   view = signal<View>('day');
   error = signal<string | null>(null);
   notice = signal<string | null>(null);
@@ -91,7 +92,6 @@ export class EndOfDay {
 
   // Setup (admins)
   startMode = signal<'fixed' | 'carry_over'>('fixed');
-  closeBy = signal<'anyone' | 'admins'>('anyone');
   blindClose = signal(false);
   savingSetup = signal(false);
 
@@ -101,7 +101,6 @@ export class EndOfDay {
         this.today.set(todayIn(s.timezone));
         this.startingDefault.set(Number(s.drawer_starting_cash ?? 0));
         this.startMode.set(s.drawer_start_mode ?? 'fixed');
-        this.closeBy.set(s.day_close_by ?? 'anyone');
         this.blindClose.set(!!s.blind_close);
         this.load(this.today());
       },
@@ -273,7 +272,7 @@ export class EndOfDay {
     }
     this.savingSetup.set(true);
     this.settingsService
-      .update({ drawer_starting_cash: value, drawer_start_mode: this.startMode(), day_close_by: this.closeBy(), blind_close: this.blindClose() })
+      .update({ drawer_starting_cash: value, drawer_start_mode: this.startMode(), blind_close: this.blindClose() })
       .subscribe({
         next: () => {
           this.savingSetup.set(false);

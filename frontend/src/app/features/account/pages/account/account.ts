@@ -22,7 +22,7 @@ import { onlyDigits } from '../../../../shared/components/cost-pin-dialog/cost-p
           <dl class="grid gap-3 sm:grid-cols-3">
             <div><dt class="text-sm text-muted">Store ID</dt><dd class="font-semibold text-ink">{{ m.store_id }}</dd></div>
             <div><dt class="text-sm text-muted">Username</dt><dd class="font-semibold text-ink">{{ m.username }}</dd></div>
-            <div><dt class="text-sm text-muted">Role</dt><dd class="font-semibold text-ink">{{ m.role === 'admin' ? 'Admin' : m.role === 'superadmin' ? 'Super admin' : 'Staff' }}</dd></div>
+            <div><dt class="text-sm text-muted">Role</dt><dd class="font-semibold text-ink">{{ m.role_name || (m.role === 'superadmin' ? 'Super admin' : m.role === 'admin' ? 'Owner' : 'Staff') }}</dd></div>
           </dl>
         </section>
       }
@@ -75,8 +75,8 @@ import { onlyDigits } from '../../../../shared/components/cost-pin-dialog/cost-p
         </form>
       </section>
 
-      <!-- Cost PIN (admins) -->
-      @if (me()?.role === 'admin' || me()?.role === 'superadmin') {
+      <!-- Cost PIN (roles that can see costs) -->
+      @if (seesCosts()) {
         <section class="panel" aria-labelledby="pin-title">
           <h2 id="pin-title" class="panel-title mb-1">Cost PIN</h2>
           <p class="mb-4 text-sm text-muted">
@@ -114,6 +114,8 @@ export class Account {
   private auth = inject(AuthService);
 
   me = signal<MyAccount | null>(null);
+  /** Only roles that can see costs have a cost PIN */
+  seesCosts = () => this.me()?.permissions ? this.me()!.permissions!.includes('money.costs') || this.me()!.role === 'superadmin' : this.auth.can('money.costs');
 
   current = signal('');
   next = signal('');

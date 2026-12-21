@@ -4,7 +4,7 @@
       <h1 class="page-title">Reminders</h1>
       <p class="page-subtitle">Emails to customers when a bill is due or late, and when a repair is ready</p>
     </div>
-    @if (isAdmin() && view() === 'upcoming') {
+    @if (can('store.reminders') && view() === 'upcoming') {
       <button type="button" class="btn-primary-action" [disabled]="running() || !outlook()?.enabled" (click)="sendNow()">
         {{ running() ? 'Sending…' : 'Send now' }}
       </button>
@@ -12,11 +12,11 @@
   </div>
 
   <div class="tab-nav" role="tablist">
-    @if (isAdmin()) {
+    @if (can('store.reminders')) {
       <button type="button" role="tab" class="tab-button" [class.active]="view() === 'upcoming'" [attr.aria-selected]="view() === 'upcoming'" (click)="showView('upcoming')">Today</button>
     }
     <button type="button" role="tab" class="tab-button" [class.active]="view() === 'sent'" [attr.aria-selected]="view() === 'sent'" (click)="showView('sent')">Sent</button>
-    @if (isAdmin()) {
+    @if (can('store.reminders')) {
       <button type="button" role="tab" class="tab-button" [class.active]="view() === 'setup'" [attr.aria-selected]="view() === 'setup'" (click)="showView('setup')">Setup</button>
     }
   </div>
@@ -32,14 +32,14 @@
     </div>
   }
 
-  @if (isAdmin() && emailMode() && emailMode() !== 'smtp') {
+  @if (can('store.reminders') && emailMode() && emailMode() !== 'smtp') {
     <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
       Email isn't connected on the server yet, so reminders are recorded here but not really delivered.
       Whoever runs the server sets <code>SMTP_HOST</code> and <code>EMAIL_FROM</code> (see the README).
     </div>
   }
 
-  <!-- ============ TODAY (admins) ============ -->
+  <!-- ============ TODAY ("Send reminders") ============ -->
   @if (view() === 'upcoming') {
     @if (outlookLoading() && !outlook()) {
       <p class="text-sm text-gray-500">Loading…</p>
@@ -171,7 +171,7 @@
     </div>
   }
 
-  <!-- ============ SETUP (admins) ============ -->
+  <!-- ============ SETUP ("Send reminders") ============ -->
   @if (view() === 'setup') {
     <form class="panel max-w-3xl space-y-6" (submit)="$event.preventDefault(); saveSetup()">
       <label class="flex items-start gap-2">

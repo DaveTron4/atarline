@@ -7,11 +7,15 @@ import { environment } from '../../../environments/environment';
 import { PlanService } from './plan';
 import { StoreSettingsService } from './store-settings';
 import { CostsService } from './costs';
+import { userCan, type Permission } from '../permissions/permissions';
 
 const STORE_ID_KEY = 'atarline_store_id';
 const LOGOUT_REASON_KEY = 'atarline_logout_reason';
 
-export type MyAccount = { username: string; full_name: string | null; email: string | null; role: string; store_id: string; has_cost_pin?: boolean };
+export type MyAccount = {
+  username: string; full_name: string | null; email: string | null; role: string; store_id: string; has_cost_pin?: boolean;
+  role_id?: number | null; role_name?: string | null; permissions?: string[];
+};
 export type ResetLinkInfo = { username: string; store_name: string; store_id: string };
 
 @Injectable({
@@ -31,6 +35,11 @@ export class AuthService {
 
   constructor() {
     this.costs.setUser(this.currentUser());
+  }
+
+  /** The logged-in person's role allows this (the server checks too; this only hides what they can't use) */
+  can(permission: Permission): boolean {
+    return userCan(this.currentUser(), permission);
   }
 
   // ==========================================================
@@ -95,7 +104,7 @@ export class AuthService {
   // ==========================================================
   // Register Method
   // ==========================================================
-  register(data: { username: string; password: string; fullName?: string; tenant_id?: string; role?: string }) {
+  register(data: { username: string; password: string; fullName?: string; tenant_id?: string; role?: string; role_id?: number }) {
     return this.http.post<{ id: number; username: string; full_name: string; role: string; tenant_id: string }>(`${this.apiUrl}/register`, data);
   }
   // ==========================================================
@@ -130,11 +139,36 @@ export class AuthService {
   }
 
   me() {
-    return this.http.get<MyAccount>(`${this.apiUrl}/me`).pipe(tap((me) => this.rememberCostPin(!!me.has_cost_pin)));
+    return this.http.get<MyAccount>(`${this.apiUrl}/me`).pipe(
+      tap((me) => {
+        this.rememberRole(me);
+        this.rememberCostPin(!!me.has_cost_pin);
+      })
+    );
+  }
+
+  /** The role can change while logged in (an Owner edits it): keep what the app shows in step */
+  private rememberRole(me: MyAccount) {
+    const user = this.currentUser();
+    if (!user || !me.permissions) return;
+    const same = user.roleName === me.role_name && user.role === me.role &&
+      (user.permissions ?? []).join() === me.permissions.join();
+    if (same) return;
+    this.saveUser({ ...user, role: me.role as typeof user.role, roleName: me.role_name ?? null, permissions: me.permissions });
+    this.costs.setUser(this.currentUser());
+  }
+
+  private saveUser(next: AuthResponse['user']) {
+    this.currentUser.set(next);
+    try {
+      localStorage.setItem('atarline_user', JSON.stringify(next));
+    } catch {
+      // Storage unavailable: it's read again from the server next time
+    }
   }
 
   // =========================================================
-  // Cost PIN (admins)
+  // Cost PIN (logins whose role can see costs)
   // =========================================================
   setCostPin(pin: string, currentPassword: string) {
     return this.http
@@ -151,15 +185,7 @@ export class AuthService {
   private rememberCostPin(hasCostPin: boolean) {
     const user = this.currentUser();
     if (!user) return;
-    if (user.hasCostPin !== hasCostPin) {
-      const next = { ...user, hasCostPin };
-      this.currentUser.set(next);
-      try {
-        localStorage.setItem('atarline_user', JSON.stringify(next));
-      } catch {
-        // Storage unavailable: it's read again from the server next time
-      }
-    }
+    if (user.hasCostPin !== hasCostPin) this.saveUser({ ...user, hasCostPin });
     this.costs.setHasPin(hasCostPin);
   }
 

@@ -1,66 +1,18 @@
-import { logError } from '../config/errorReporting.js';
 import { idParam, inTransaction } from '../utils/transaction.js';
 import * as account from '../services/account.service.js';
-import type { Response } from 'express';
-import type { AuthRequest } from '../models/authRequest.interface.js';
-import { pool } from '../config/database.js';
+import { HttpError } from '../utils/httpError.js';
 
-// Get all users for the current tenant (admin/superadmin only)
-const getAllUsers = async (req: AuthRequest, res: Response) => {
-  try {
-    if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+// GET /api/users  The store's logins with their roles (the superadmin: every store's)
+const getAllUsers = inTransaction((db, actor) => account.listUsers(db, actor));
 
-    let result;
+// GET /api/users/:id
+const getUserById = inTransaction(async (db, actor, req) => {
+    const user = (await account.listUsers(db, actor)).find((u) => u.id === idParam(req));
+    if (!user) throw new HttpError(404, 'User not found');
+    return user;
+});
 
-    if (req.user.role === 'superadmin') {
-      // Superadmins can see all users across all tenants
-      result = await pool.query(
-        `SELECT u.id, u.tenant_id, u.username, u.email, u.role, u.full_name, u.created_at, u.disabled_at, t.store_name AS tenant_name
-         FROM users u
-         JOIN tenants t ON u.tenant_id = t.id
-         ORDER BY t.store_name, u.role, u.full_name`
-      );
-    } else {
-      // Admins see only their own tenant's users
-      result = await pool.query(
-        `SELECT id, tenant_id, username, email, role, full_name, created_at, disabled_at
-         FROM users
-         WHERE tenant_id = $1
-         ORDER BY (disabled_at IS NOT NULL), role, full_name`,
-        [req.user.tenant_id]
-      );
-    }
-
-    res.status(200).json(result.rows);
-  } catch (err) {
-    logError('Error fetching users:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-};
-
-// Get a single user by ID
-const getUserById = async (req: AuthRequest, res: Response) => {
-  try {
-    const { id } = req.params;
-    if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-
-    const result = await pool.query(
-      'SELECT id, tenant_id, username, email, role, full_name, created_at, disabled_at FROM users WHERE id = $1 AND tenant_id = $2',
-      [id, req.user.tenant_id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    res.status(200).json(result.rows[0]);
-  } catch (err) {
-    logError('Error fetching user:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
-};
-
-// PUT /api/users/:id { full_name, email, role }
+// PUT /api/users/:id { full_name, email, role_id }
 const updateUser = inTransaction((db, actor, req) => account.updateUser(db, actor, idParam(req), req.body || {}));
 
 // POST /api/users/:id/password { password }  An admin sets a new password (logs that person out everywhere)

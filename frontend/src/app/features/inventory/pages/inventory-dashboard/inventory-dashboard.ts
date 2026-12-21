@@ -1,3 +1,4 @@
+import type { Permission } from '../../../../core/permissions/permissions';
 import { untracked, effect, Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime } from 'rxjs';
@@ -34,7 +35,7 @@ export class InventoryDashboard {
   money = money;
   categories = PRODUCT_CATEGORIES;
 
-  isAdmin = computed(() => ['admin', 'superadmin'].includes(this.authService.currentUser()?.role ?? ''));
+  can = (permission: Permission) => this.authService.can(permission);
 
   products = signal<Product[]>([]);
   loading = signal(false);

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import deviceController from '../controllers/device.controller.js';
-import { isAdmin } from '../middleware/auth.middleware.js';
+import { requirePermission } from '../middleware/auth.middleware.js';
 import { requireNumericId } from '../utils/transaction.js';
 
 const router = Router();
@@ -22,12 +22,12 @@ router.get('/:id', deviceController.getDeviceById);
 
 // Create a new device
 // Staff register and edit customers' devices (repair intake does too); only admins delete them
-router.post('/', deviceController.createDevice);
+router.post('/', requirePermission('customers.edit') as any, deviceController.createDevice);
 
 // Update an existing device
-router.put('/:id', deviceController.updateDevice);
+router.put('/:id', requirePermission('customers.edit') as any, deviceController.updateDevice);
 
 // Delete a device
-router.delete('/:id', isAdmin as any, deviceController.deleteDevice);
+router.delete('/:id', requirePermission('customers.delete') as any, deviceController.deleteDevice);
 
 export default router;

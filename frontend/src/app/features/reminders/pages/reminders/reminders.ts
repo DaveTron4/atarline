@@ -1,3 +1,4 @@
+import type { Permission } from '../../../../core/permissions/permissions';
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -33,7 +34,7 @@ export class Reminders {
   kinds = KINDS;
   hours = HOURS;
 
-  isAdmin = computed(() => ['admin', 'superadmin'].includes(this.authService.currentUser()?.role ?? ''));
+  can = (permission: Permission) => this.authService.can(permission);
   view = signal<View>('sent');
   error = signal<string | null>(null);
   notice = signal<string | null>(null);
@@ -76,7 +77,7 @@ export class Reminders {
   emailMode = computed(() => this.info()?.email_mode ?? this.outlook()?.email_mode ?? null);
 
   ngOnInit() {
-    if (this.isAdmin()) {
+    if (this.can('store.reminders')) {
       this.view.set('upcoming');
       this.loadOutlook();
       this.reminders.templates().subscribe({ next: (i) => this.info.set(i) });
