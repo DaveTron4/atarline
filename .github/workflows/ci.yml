@@ -42,7 +42,7 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: postgres
       PGDATABASE: tether_test
-      JWT_SECRET: ci-only-jwt-secret
+      JWT_SECRET: ci-only-jwt-secret-not-for-real-use-0123456789
       # Throwaway key for the test database only (32 bytes, base64)
       DATA_ENCRYPTION_KEY: Y2ktb25seS1rZXktMzItYnl0ZXMtbG9uZy0hISEhISE=
       ADMIN_PASSWORD: Password123
@@ -118,7 +118,7 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: postgres
       PGDATABASE: tether_test
-      JWT_SECRET: ci-only-jwt-secret
+      JWT_SECRET: ci-only-jwt-secret-not-for-real-use-0123456789
       DATA_ENCRYPTION_KEY: Y2ktb25seS1rZXktMzItYnl0ZXMtbG9uZy0hISEhISE=
       ADMIN_PASSWORD: Password123
     steps:

@@ -479,7 +479,9 @@ export const listTickets = async (db: PoolClient, tenantId: string, query: any) 
     where.push(`rt.status = ANY($${values.length})`);
   }
   if (query.client_id) {
-    values.push(Number(query.client_id));
+    const clientId = Number(query.client_id);
+    if (!Number.isInteger(clientId) || clientId <= 0 || clientId > 2_147_483_647) throw new HttpError(400, 'Client ID is not valid');
+    values.push(clientId);
     where.push(`rt.client_id = $${values.length}`);
   }
   if (typeof query.q === 'string' && query.q.trim()) {

@@ -1,8 +1,13 @@
 import { Router } from 'express';
 import deviceController from '../controllers/device.controller.js';
 import { isAdmin } from '../middleware/auth.middleware.js';
+import { requireNumericId } from '../utils/transaction.js';
 
 const router = Router();
+
+// IDs in the path must be whole numbers (anything else is "not found")
+router.param('client_id', requireNumericId);
+router.param('id', requireNumericId);
 
 // Device routes (Mounted under /api/devices)
 

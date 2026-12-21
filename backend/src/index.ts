@@ -29,6 +29,11 @@ for (const name of ['JWT_SECRET', 'DATA_ENCRYPTION_KEY']) {
   }
 }
 assertEncryptionConfigured();
+// A short login secret can be guessed, and with it anyone could sign a login token for any store
+if (process.env.NODE_ENV === 'production' && (process.env.JWT_SECRET as string).length < 32) {
+  console.error('❌ JWT_SECRET is too short for production (use at least 32 random characters).');
+  process.exit(1);
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;

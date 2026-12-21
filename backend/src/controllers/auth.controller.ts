@@ -2,6 +2,7 @@ import { logError } from '../config/errorReporting.js';
 import type { Request, Response } from 'express';
 import { pool } from '../config/database.js';
 import bcrypt from 'bcrypt';
+import crypto from 'node:crypto';
 import { signLoginToken } from '../utils/loginToken.js';
 import { inPublicTransaction, inTransaction } from '../utils/transaction.js';
 import {
@@ -13,12 +14,15 @@ import { passwordResetEmail } from '../utils/passwordResetEmail.js';
 
 // Controller functions for authentication
 
+// Compared against when the login doesn't exist (a hash of a random value nobody knows)
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomUUID(), 10);
+
 // User login
 const login = async (req: Request, res: Response) => {
     try {
         const { username, password, subdomain } = req.body || {};
 
-        if (!username || !password) {
+        if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
             return res.status(400).json({ error: 'Missing username or password in request body' });
         }
 
@@ -37,6 +41,8 @@ const login = async (req: Request, res: Response) => {
         );
 
         if (result.rows.length === 0) {
+            // Same work as a wrong password, so the response time doesn't reveal which usernames exist
+            await bcrypt.compare(password, DUMMY_HASH);
             return res.status(401).json({ error: 'Invalid store ID, username or password' });
         }
 

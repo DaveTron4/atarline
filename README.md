@@ -238,6 +238,13 @@ carriers and payment services, the commission report, end-of-day history and cha
 reminders, deleting customers and devices, and billing. Custom roles with per-store permissions are planned after
 the pilot.
 
+### Keeping stores apart
+Every query is limited to the logged-in store (`tenant_id` comes from the signed login token, never from the
+request). `test/api/tenants.api.mjs` has one store try every route with another store's IDs (reading, changing,
+searching, and pointing its own new records at them) and checks that nothing is found and nothing changes. It also
+checks that forged or edited tokens are refused, and that a login's role is read from the database on each request,
+so an admin made staff loses admin rights at once.
+
 ### Logging in
 Every login names its store with a **Store ID** (the tenant's `subdomain` value, e.g. `mainstreet`).
 Usernames are only unique within a store. The login page remembers the Store ID on each device.

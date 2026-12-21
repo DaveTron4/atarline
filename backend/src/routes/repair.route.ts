@@ -1,8 +1,13 @@
 import { Router } from 'express';
 import repairController from '../controllers/repair.controller.js';
 import { isAdmin } from '../middleware/auth.middleware.js';
+import { requireNumericId } from '../utils/transaction.js';
 
 const router = Router();
+
+// IDs in the path must be whole numbers (anything else is "not found")
+router.param('id', requireNumericId);
+router.param('partId', requireNumericId);
 
 // Repair routes (all staff can run the repair workflow; refunds are admin-only)
 

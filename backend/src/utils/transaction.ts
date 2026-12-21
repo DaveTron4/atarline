@@ -1,4 +1,4 @@
-import type { Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import type { PoolClient } from 'pg';
 import type { AuthRequest } from '../models/authRequest.interface.js';
 import { pool } from '../config/database.js';
@@ -64,4 +64,14 @@ export const idParam = (req: AuthRequest, name = 'id'): number => {
     const n = Number(req.params[name]);
     if (!Number.isInteger(n) || n <= 0 || n > 2_147_483_647) throw new HttpError(404, 'Not found');
     return n;
+};
+
+/**
+ * For router.param: an ID in the path that isn't a positive whole number answers 404 before the handler runs,
+ * so "/clients/abc" is "not found" rather than a database error (and an error alert).
+ */
+export const requireNumericId = (req: Request, res: Response, next: NextFunction, value: string) => {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n <= 0 || n > 2_147_483_647) return res.status(404).json({ error: 'Not found' });
+    next();
 };

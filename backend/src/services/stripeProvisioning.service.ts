@@ -9,7 +9,8 @@ const provisionTenantFromCheckoutSession = async (session: Stripe.Checkout.Sessi
   const { store_name, subdomain, admin_username, admin_email, admin_password_hash } = session.metadata || {};
 
   if (!store_name || !subdomain || !admin_username || !admin_email || !admin_password_hash) {
-    console.error('Checkout session missing required metadata:', session.id, session.metadata);
+    // Only the field names: the metadata holds the new admin's password hash
+    console.error('Checkout session missing required metadata:', session.id, Object.keys(session.metadata || {}));
     return;
   }
 

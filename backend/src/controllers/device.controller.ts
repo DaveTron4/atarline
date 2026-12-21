@@ -19,7 +19,8 @@ const getAllDevices = async (req: AuthRequest, res: Response) => {
             [req.user.tenant_id]
         );
         
-        res.status(200).json(result.rows.map(toDeviceResponse));
+        // The whole store's list leaves passcodes out; they're shown one customer at a time
+        res.status(200).json(result.rows.map(({ device_passcode, ...row }) => ({ ...row, has_passcode: !!device_passcode })));
     } catch (err) {
         logError('Error fetching all devices:', err);
         res.status(500).json({ error: 'Internal Server Error' });
