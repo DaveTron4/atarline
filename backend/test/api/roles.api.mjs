@@ -57,6 +57,17 @@ for (const [method, path, label, body] of adminOnly) {
   check(`staff can't ${label} (${method} ${path})`, r.status === 403, r);
 }
 
+// ---------- Costs and commissions: admins only, never sent to staff ----------
+const COST_FIELDS = /"(cost|unit_cost|parts_cost|commission_amount|commission_type|commission_value)":/;
+const phoneProduct = (await admin('GET', '/products')).body.find((p) => p.track_imei);
+for (const path of ['/products', '/products/1', `/products/${phoneProduct.id}/units`, '/products/lookup?code=GEN-WAL-IP15',
+                    '/repairs', '/repairs/1', '/bill-payments', '/bill-payments/carriers']) {
+  const s = await staff('GET', path);
+  const a = await admin('GET', path);
+  check(`staff get no costs or commissions from GET ${path}`, s.status === 200 && !COST_FIELDS.test(JSON.stringify(s.body)), s.body);
+  check(`...admins still do`, a.status === 200 && COST_FIELDS.test(JSON.stringify(a.body)), a.status);
+}
+
 // ---------- Staff can: customers and devices ----------
 let r = await staff('POST', '/clients', { full_name: 'Walk-in Customer', phone_number: '404-555-0142' });
 check('staff add a customer', r.status === 201 || r.status === 200, r);

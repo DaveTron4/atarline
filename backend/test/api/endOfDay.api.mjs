@@ -63,7 +63,7 @@ check('cash sale ($15 + tax)', r.status === 201 && Number(cashSale.total_amount)
 r = await emp('POST', '/sales', { payment_method: 'Card', items: [{ product_id: walletIp.id, quantity: 2 }] });
 check('card sale ($30 + tax)', r.status === 201 && Number(r.body.sale.total_amount) === 32.4, r.body);
 
-const carriers = (await emp('GET', '/bill-payments/carriers')).body;
+const carriers = (await admin('GET', '/bill-payments/carriers')).body;   // commission rates: admins only
 const carrier = carriers.find((c) => c.commission_type === 'percent') ?? carriers[0];
 r = await emp('POST', '/bill-payments', { carrier_id: carrier.id, account_number: '4045550123', amount: 60, customer_fee: 3, payment_method: 'Cash', confirmation_number: 'EOD-1' });
 const bill = r.body.payment ?? r.body;

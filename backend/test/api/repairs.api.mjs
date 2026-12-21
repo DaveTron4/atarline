@@ -78,7 +78,8 @@ check('can not cancel while money is paid', r.status === 400, r);
 
 // --- Parts
 r = await emp('POST', `/repairs/${t.id}/parts`, { product_id: screen.id, quantity: 1 });
-check('part added and costed', r.status === 200 && r.body.parts.length === 1 && r.body.parts_cost === '38.00', r.body.parts_cost);
+check('part added', r.status === 200 && r.body.parts.length === 1 && !('parts_cost' in r.body), r.body.parts_cost);
+check('...and costed (admins see the cost; staff never get it)', (await admin('GET', `/repairs/${t.id}`)).body.parts_cost === '38.00');
 let stock = (await emp('GET', `/products/${screen.id}`)).body.stock_quantity;
 check('part comes out of stock', stock === stockBefore - 1, stock);
 r = await emp('POST', `/repairs/${t.id}/parts`, { product_id: screen.id, quantity: 999 });
@@ -86,7 +87,7 @@ check('can not use more parts than in stock', r.status === 409, r);
 const partId = (await emp('GET', `/repairs/${t.id}`)).body.parts[0].id;
 r = await emp('DELETE', `/repairs/${t.id}/parts/${partId}`);
 stock = (await emp('GET', `/products/${screen.id}`)).body.stock_quantity;
-check('removing a part returns it to stock', r.status === 200 && stock === stockBefore && r.body.parts_cost === '0.00', { stock, cost: r.body.parts_cost });
+check('removing a part returns it to stock', r.status === 200 && stock === stockBefore && (await admin('GET', `/repairs/${t.id}`)).body.parts_cost === '0.00', { stock });
 await emp('POST', `/repairs/${t.id}/parts`, { product_id: screen.id });
 
 // --- Price change

@@ -9,6 +9,22 @@ export type RequestActor = { tenantId: string; userId: number; role: string };
 
 export type TransactionHandler = (db: PoolClient, actor: RequestActor, req: AuthRequest) => Promise<unknown>;
 
+// What the store pays and earns: only admins get these. They're taken out of every answer to staff here,
+// so a new route can't send them by mistake (hiding them in the app isn't enough: the browser still gets them).
+const ADMIN_ONLY_FIELDS = new Set(['cost', 'unit_cost', 'parts_cost', 'commission_amount', 'commission_type', 'commission_value']);
+
+export const canSeeCosts = (role: string) => role === 'admin' || role === 'superadmin';
+
+export const withoutCosts = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(withoutCosts);
+    if (value && typeof value === 'object' && !(value instanceof Date)) {
+        return Object.fromEntries(
+            Object.entries(value).filter(([key]) => !ADMIN_ONLY_FIELDS.has(key)).map(([key, v]) => [key, withoutCosts(v)])
+        );
+    }
+    return value;
+};
+
 // Runs a request handler in one database transaction and turns its result or error into a response.
 // HttpError → its status and message; anything else → logged and answered with a generic 500.
 export const inTransaction = (handler: TransactionHandler, successStatus = 200) =>
@@ -21,7 +37,7 @@ export const inTransaction = (handler: TransactionHandler, successStatus = 200) 
             await db.query('BEGIN');
             const result = await handler(db, actor, req);
             await db.query('COMMIT');
-            return res.status(successStatus).json(result);
+            return res.status(successStatus).json(canSeeCosts(actor.role) ? result : withoutCosts(result));
         } catch (err) {
             await db.query('ROLLBACK');
             if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });

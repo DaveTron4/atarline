@@ -235,7 +235,9 @@ atarline/
 Admin only (the server answers 403 to staff, whatever the app shows; `test/api/roles.api.mjs` checks each one):
 logins, store settings, import, adding or changing products, prices and stock, refunds, voiding bill payments,
 carriers and payment services, the commission report, end-of-day history and changing a closed day, sending
-reminders, deleting customers and devices, and billing. Custom roles with per-store permissions are planned after
+reminders, deleting customers and devices, and billing. What the store pays and earns (product and phone costs,
+repair parts cost and profit, carrier commissions) is never sent to staff: the server takes those fields out of every
+answer to a staff login (`withoutCosts` in `utils/transaction.ts`), not just the app's screens. Custom roles with per-store permissions are planned after
 the pilot.
 
 ### Keeping stores apart
