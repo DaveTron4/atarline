@@ -2,23 +2,29 @@ import { logError } from '../config/errorReporting.js';
 import type { Request, Response } from 'express';
 import { pool } from '../config/database.js';
 import bcrypt from 'bcrypt';
+import crypto from 'node:crypto';
 import { signLoginToken } from '../utils/loginToken.js';
 import { inPublicTransaction, inTransaction } from '../utils/transaction.js';
 import {
-    changeOwnPassword, checkResetToken, createUser, getMe, requestPasswordReset, resetPassword, updateOwnEmail,
+    changeOwnPassword, checkCostPin, checkResetToken, createUser, getMe, removeCostPin, requestPasswordReset, resetPassword,
+    setCostPin, updateOwnEmail,
 } from '../services/account.service.js';
+import { signCostUnlock } from '../utils/costUnlock.js';
 import { emailMode, sendEmail } from '../config/email.js';
 import { appUrl } from '../utils/unsubscribe.js';
 import { passwordResetEmail } from '../utils/passwordResetEmail.js';
 
 // Controller functions for authentication
 
+// Compared against when the login doesn't exist (a hash of a random value nobody knows)
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomUUID(), 10);
+
 // User login
 const login = async (req: Request, res: Response) => {
     try {
         const { username, password, subdomain } = req.body || {};
 
-        if (!username || !password) {
+        if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
             return res.status(400).json({ error: 'Missing username or password in request body' });
         }
 
@@ -37,6 +43,8 @@ const login = async (req: Request, res: Response) => {
         );
 
         if (result.rows.length === 0) {
+            // Same work as a wrong password, so the response time doesn't reveal which usernames exist
+            await bcrypt.compare(password, DUMMY_HASH);
             return res.status(401).json({ error: 'Invalid store ID, username or password' });
         }
 
@@ -56,7 +64,10 @@ const login = async (req: Request, res: Response) => {
         return res.json({ 
             message: 'Login successful', 
             token: token,
-            user: { id: user.id, username: user.username, fullName: user.full_name, role: user.role, tenantId: user.tenant_id, storeId: user.subdomain }
+            user: {
+                id: user.id, username: user.username, fullName: user.full_name, role: user.role, tenantId: user.tenant_id, storeId: user.subdomain,
+                hasCostPin: !!user.cost_pin_hash,
+            }
         });
 
     } catch (err) {
@@ -106,6 +117,20 @@ const changePassword = inTransaction(async (db, actor, req) => {
 // PUT /api/auth/me/email { email, current_password }
 const updateEmail = inTransaction((db, actor, req) => updateOwnEmail(db, actor, req.body || {}));
 
+// PUT /api/auth/me/cost-pin { current_password, pin }   DELETE /api/auth/me/cost-pin { current_password }
+const putCostPin = inTransaction((db, actor, req) => setCostPin(db, actor, req.body || {}));
+const deleteCostPin = inTransaction((db, actor, req) => removeCostPin(db, actor, req.body || {}));
+
+// POST /api/auth/unlock-costs { pin } → { token, expires_at }: send the token as X-Cost-Unlock to see costs.
+// A wrong try is saved (it counts toward the 15-minute lock), so the answer is sent after the commit.
+const unlockCosts = inTransaction(async (db, actor, req) => {
+    const r = await checkCostPin(db, actor, req.body || {});
+    if (!r.ok) {
+        return { ok: false, error: r.triesLeft ? `That PIN isn't right. ${r.triesLeft} ${r.triesLeft === 1 ? 'try' : 'tries'} left.` : 'Too many wrong PINs. Try again in 15 minutes.' };
+    }
+    return { ok: true, ...signCostUnlock(r.userId, r.tenantId) };
+});
+
 export default {
     login,
     register,
@@ -115,4 +140,7 @@ export default {
     me,
     changePassword,
     updateEmail,
+    putCostPin,
+    deleteCostPin,
+    unlockCosts,
 };

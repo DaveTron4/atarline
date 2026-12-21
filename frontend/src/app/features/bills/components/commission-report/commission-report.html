@@ -13,7 +13,12 @@
     <button type="button" class="btn-outline" (click)="downloadCsv()" [disabled]="!report()">Download CSV</button>
   </div>
 
-  @if (error()) {
+  @if (costs.locked()) {
+    <div class="panel flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm text-gray-700">Commission is hidden until you type your cost PIN.</p>
+      <button type="button" class="btn-primary-action" (click)="costs.dialogOpen.set(true)">Show costs</button>
+    </div>
+  } @else if (error()) {
     <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error() }}</div>
   }
 

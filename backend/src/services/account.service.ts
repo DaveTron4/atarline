@@ -167,7 +167,8 @@ export const setUserDisabled = async (db: PoolClient, actor: RequestActor, id: n
 
 const loadSelf = async (db: PoolClient, actor: RequestActor) => {
     const r = await db.query(
-        `SELECT u.id, u.tenant_id, u.username, u.full_name, u.email, u.role, u.password_hash, t.subdomain
+        `SELECT u.id, u.tenant_id, u.username, u.full_name, u.email, u.role, u.password_hash, t.subdomain,
+                u.cost_pin_hash, u.cost_pin_failures, u.cost_pin_locked_until
          FROM users u JOIN tenants t ON t.id = u.tenant_id
          WHERE u.id = $1 AND u.tenant_id = $2 FOR UPDATE OF u`,
         [actor.userId, actor.tenantId]
@@ -183,7 +184,74 @@ const checkCurrentPassword = async (given: unknown, hash: string) => {
 
 export const getMe = async (db: PoolClient, actor: RequestActor) => {
     const me = await loadSelf(db, actor);
-    return { username: me.username, full_name: me.full_name, email: me.email, role: me.role, store_id: me.subdomain };
+    return {
+        username: me.username, full_name: me.full_name, email: me.email, role: me.role, store_id: me.subdomain,
+        has_cost_pin: !!me.cost_pin_hash,
+    };
+};
+
+// ---------- Cost PIN (admins) ----------
+// With a PIN, this admin's costs, commissions and profit stay hidden until the PIN is typed, then show for
+// 15 minutes (utils/costUnlock.ts). Setting or removing it needs the login password.
+
+const COST_PIN_TRIES = 5;
+const COST_PIN_LOCK_MINUTES = 15;
+
+const costPinOrThrow = (value: unknown): string => {
+    if (typeof value !== 'string' || !/^\d{4,8}$/.test(value)) throw new HttpError(400, 'The PIN must be 4 to 8 digits');
+    return value;
+};
+
+const adminOnly = (me: { role: string }) => {
+    if (me.role !== 'admin' && me.role !== 'superadmin') throw new HttpError(403, 'Only admins have a cost PIN');
+};
+
+export const setCostPin = async (db: PoolClient, actor: RequestActor, body: Record<string, unknown>) => {
+    const me = await loadSelf(db, actor);
+    adminOnly(me);
+    await checkCurrentPassword(body.current_password, me.password_hash);
+    const pin = costPinOrThrow(body.pin);
+    const hash = await bcrypt.hash(pin, BCRYPT_ROUNDS);
+    // A new PIN ends any unlock made with the old one (they were issued before cost_pin_set_at)
+    await db.query(
+        'UPDATE users SET cost_pin_hash = $2, cost_pin_set_at = $3, cost_pin_failures = 0, cost_pin_locked_until = NULL WHERE id = $1',
+        [me.id, hash, new Date()]
+    );
+    return { has_cost_pin: true };
+};
+
+export const removeCostPin = async (db: PoolClient, actor: RequestActor, body: Record<string, unknown>) => {
+    const me = await loadSelf(db, actor);
+    adminOnly(me);
+    await checkCurrentPassword(body.current_password, me.password_hash);
+    await db.query(
+        'UPDATE users SET cost_pin_hash = NULL, cost_pin_set_at = $2, cost_pin_failures = 0, cost_pin_locked_until = NULL WHERE id = $1',
+        [me.id, new Date()]
+    );
+    return { has_cost_pin: false };
+};
+
+/** Check the PIN. 5 wrong in a row: no more tries for 15 minutes. Returns whether it was right. */
+export const checkCostPin = async (db: PoolClient, actor: RequestActor, body: Record<string, unknown>) => {
+    const me = await loadSelf(db, actor);
+    adminOnly(me);
+    if (!me.cost_pin_hash) throw new HttpError(400, 'You have no cost PIN. Costs are always shown to you.');
+    if (me.cost_pin_locked_until && new Date(me.cost_pin_locked_until) > new Date()) {
+        throw new HttpError(429, `Too many wrong PINs. Try again in ${COST_PIN_LOCK_MINUTES} minutes.`);
+    }
+    const given = typeof body.pin === 'string' ? body.pin : '';
+    if (/^\d{4,8}$/.test(given) && (await bcrypt.compare(given, me.cost_pin_hash))) {
+        await db.query('UPDATE users SET cost_pin_failures = 0, cost_pin_locked_until = NULL WHERE id = $1', [me.id]);
+        return { ok: true as const, userId: me.id as number, tenantId: me.tenant_id as string };
+    }
+    const failures = Number(me.cost_pin_failures) + 1;
+    const locked = failures >= COST_PIN_TRIES;
+    await db.query(
+        `UPDATE users SET cost_pin_failures = $2,
+                cost_pin_locked_until = CASE WHEN $3 THEN NOW() + make_interval(mins => $4) ELSE NULL END WHERE id = $1`,
+        [me.id, locked ? 0 : failures, locked, COST_PIN_LOCK_MINUTES]
+    );
+    return { ok: false as const, triesLeft: locked ? 0 : COST_PIN_TRIES - failures };
 };
 
 /** Needs the current password. Ends every other login; the caller gets a fresh one back. */

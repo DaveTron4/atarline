@@ -201,6 +201,7 @@ export const adjustStock = async (db: PoolClient, tenantId: string, id: number, 
 
 const UNIT_SELECT = `
     SELECT u.id, u.product_id, u.imei, u.condition, u.carrier_lock, u.color, u.storage, u.cost, u.price,
+           u.battery_health, u.activation_lock, u.imei_status, u.source,
            COALESCE(u.price, p.price) AS sale_price, u.notes, u.status, u.received_at, u.sold_at, u.removed_reason,
            u.sale_id, s.receipt_number, p.name AS product_name
     FROM product_units u
@@ -237,6 +238,23 @@ const unitCondition = (value: unknown): string => {
     return value;
 };
 
+export const ACTIVATION_LOCKS = ['Off', 'On'] as const;
+export const IMEI_STATUSES = ['Clean', 'Blacklisted', 'Unpaid balance'] as const;
+
+/** One of a fixed list, or null when empty (not checked) */
+const oneOfOrNull = (value: unknown, allowed: readonly string[], label: string): string | null => {
+    if (value === undefined || value === null || value === '') return null;
+    if (typeof value !== 'string' || !allowed.includes(value)) throw new HttpError(400, `${label} must be one of: ${allowed.join(', ')}`);
+    return value;
+};
+
+const batteryHealth = (value: unknown): number | null => {
+    if (value === undefined || value === null || value === '') return null;
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < 0 || n > 100) throw new HttpError(400, 'Battery health must be a whole number from 0 to 100');
+    return n;
+};
+
 const unitDetails = (body: any) => ({
     condition: unitCondition(body.condition),
     carrier_lock: optionalText(body.carrier_lock, 'Carrier lock', 50) ?? 'Unlocked',
@@ -245,6 +263,10 @@ const unitDetails = (body: any) => ({
     cost: body.cost === undefined || body.cost === null || body.cost === '' ? null : fromCents(amountOrThrow(body.cost, 'Cost')),
     price: body.price === undefined || body.price === null || body.price === '' ? null : fromCents(amountOrThrow(body.price, 'Price')),
     notes: optionalText(body.notes, 'Notes', 500),
+    battery_health: batteryHealth(body.battery_health),
+    activation_lock: oneOfOrNull(body.activation_lock, ACTIVATION_LOCKS, 'iCloud / Google lock'),
+    imei_status: oneOfOrNull(body.imei_status, IMEI_STATUSES, 'IMEI check'),
+    source: optionalText(body.source, 'Bought from', 100),
 });
 
 /**
@@ -279,10 +301,12 @@ export const receiveUnits = async (db: PoolClient, actor: Actor, productId: numb
 
     for (const imei of imeis) {
         await db.query(
-            `INSERT INTO product_units (tenant_id, product_id, imei, condition, carrier_lock, color, storage, cost, price, notes, received_by)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+            `INSERT INTO product_units (tenant_id, product_id, imei, condition, carrier_lock, color, storage, cost, price, notes, received_by,
+                                        battery_health, activation_lock, imei_status, source)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
             [actor.tenantId, productId, imei, details.condition, details.carrier_lock, details.color, details.storage,
-             details.cost ?? product.cost, details.price, details.notes, actor.userId]
+             details.cost ?? product.cost, details.price, details.notes, actor.userId,
+             details.battery_health, details.activation_lock, details.imei_status, details.source]
         );
     }
     await refreshUnitStock(db, actor.tenantId, productId);
@@ -301,11 +325,13 @@ export const updateUnit = async (db: PoolClient, tenantId: string, unitId: numbe
     // Fields not sent keep their current value
     const d = unitDetails({ ...unit, ...(body ?? {}) });
     await db.query(
-        `UPDATE product_units SET condition = $1, carrier_lock = $2, color = $3, storage = $4, cost = $5, price = $6, notes = $7
+        `UPDATE product_units SET condition = $1, carrier_lock = $2, color = $3, storage = $4, cost = $5, price = $6, notes = $7,
+                battery_health = $10, activation_lock = $11, imei_status = $12, source = $13
          WHERE id = $8 AND tenant_id = $9`,
-        [d.condition, d.carrier_lock, d.color, d.storage, d.cost, d.price, d.notes, unitId, tenantId]
+        [d.condition, d.carrier_lock, d.color, d.storage, d.cost, d.price, d.notes, unitId, tenantId,
+         d.battery_health, d.activation_lock, d.imei_status, d.source]
     );
-    const res = await db.query(`${UNIT_SELECT} WHERE u.id = $1`, [unitId]);
+    const res = await db.query(`${UNIT_SELECT} WHERE u.id = $1 AND u.tenant_id = $2`, [unitId, tenantId]);
     return res.rows[0];
 };
 

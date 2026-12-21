@@ -2,7 +2,10 @@ import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/cor
 import { AuthService, MyAccount } from '../../../../core/services/auth';
 
 // My account (everyone): change my password, and the email "Forgot your password?" sends to.
+// Admins also set a cost PIN here: with one, costs stay hidden on their login until it's typed.
 // Both need the current password, so someone using a computer left logged in can't take over the login.
+import { onlyDigits } from '../../../../shared/components/cost-pin-dialog/cost-pin-dialog';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-account',
@@ -71,6 +74,39 @@ import { AuthService, MyAccount } from '../../../../core/services/auth';
           </div>
         </form>
       </section>
+
+      <!-- Cost PIN (admins) -->
+      @if (me()?.role === 'admin' || me()?.role === 'superadmin') {
+        <section class="panel" aria-labelledby="pin-title">
+          <h2 id="pin-title" class="panel-title mb-1">Cost PIN</h2>
+          <p class="mb-4 text-sm text-muted">
+            For a computer staff or customers can see. With a PIN, costs, commissions and profit stay hidden on your login
+            until you type it, then show for 15 minutes. Staff never see them either way.
+            @if (me()?.has_cost_pin) { <strong class="text-ink">Your PIN is on.</strong> } @else { <strong class="text-ink">You don't have one: costs are always shown to you.</strong> }
+          </p>
+          @if (pinError()) { <div class="alert-error mb-4" role="alert">{{ pinError() }}</div> }
+          @if (pinDone()) { <div class="alert-success mb-4" role="status">{{ pinDone() }}</div> }
+          <form #pinForm class="grid items-end gap-4 sm:grid-cols-3" (submit)="$event.preventDefault(); savePin(pinForm)">
+            <label class="field">{{ me()?.has_cost_pin ? 'New PIN' : 'PIN' }} <span class="font-normal text-muted">(4 to 8 digits)</span>
+              <input type="password" inputmode="numeric" maxlength="8" autocomplete="off" [value]="pin()" (input)="pin.set(digits($event))" />
+            </label>
+            <label class="field">PIN again
+              <input type="password" inputmode="numeric" maxlength="8" autocomplete="off" [value]="pinAgain()" (input)="pinAgain.set(digits($event))" />
+            </label>
+            <label class="field">Current password
+              <input type="password" [value]="pinPw()" (input)="pinPw.set($any($event.target).value)" autocomplete="current-password" />
+            </label>
+            <div class="flex flex-wrap justify-end gap-2 sm:col-span-3">
+              @if (me()?.has_cost_pin) {
+                <button type="button" class="btn-outline" [disabled]="savingPin()" (click)="removePin(pinForm)">Turn the PIN off</button>
+              }
+              <button type="submit" class="btn-primary-action" [disabled]="savingPin()">
+                {{ savingPin() ? 'Saving…' : me()?.has_cost_pin ? 'Change PIN' : 'Set PIN' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      }
     </div>
   `,
 })
@@ -92,6 +128,14 @@ export class Account {
   savingEmail = signal(false);
   emailError = signal<string | null>(null);
   emailDone = signal(false);
+
+  digits = onlyDigits;
+  pin = signal('');
+  pinAgain = signal('');
+  pinPw = signal('');
+  savingPin = signal(false);
+  pinError = signal<string | null>(null);
+  pinDone = signal<string | null>(null);
 
   ngOnInit() {
     this.auth.me().subscribe({
@@ -143,5 +187,63 @@ export class Account {
         this.emailError.set(err?.error?.error ?? 'Could not save the email.');
       },
     });
+  }
+
+  /** The boxes themselves (what was typed may not have reached the signals yet) */
+  private readPinForm(form: HTMLFormElement) {
+    const [pin, again, pw] = Array.from(form.querySelectorAll('input')).map((i) => i.value);
+    this.pin.set((pin ?? '').replace(/\D/g, ''));
+    this.pinAgain.set((again ?? '').replace(/\D/g, ''));
+    this.pinPw.set(pw ?? '');
+  }
+
+  savePin(form: HTMLFormElement) {
+    this.readPinForm(form);
+    this.pinDone.set(null);
+    if (!/^\d{4,8}$/.test(this.pin())) return this.pinError.set('The PIN must be 4 to 8 digits.');
+    if (this.pin() !== this.pinAgain()) return this.pinError.set('The two PINs are different. Type them again.');
+    if (!this.pinPw()) return this.pinError.set('Type your current password to save the PIN.');
+    this.pinError.set(null);
+    this.savingPin.set(true);
+    const hadPin = !!this.me()?.has_cost_pin;
+    this.auth.setCostPin(this.pin(), this.pinPw()).subscribe({
+      next: () => {
+        this.savingPin.set(false);
+        this.pinDone.set(hadPin ? 'PIN changed. Costs are hidden until you type it.' : 'PIN set. Costs are hidden until you type it (the lock at the top).');
+        this.clearPinForm(form);
+        this.me.update((m) => (m ? { ...m, has_cost_pin: true } : m));
+      },
+      error: (err) => {
+        this.savingPin.set(false);
+        this.pinError.set(err?.error?.error ?? 'Could not save the PIN.');
+      },
+    });
+  }
+
+  removePin(form: HTMLFormElement) {
+    this.readPinForm(form);
+    this.pinDone.set(null);
+    if (!this.pinPw()) return this.pinError.set('Type your current password to turn the PIN off.');
+    this.pinError.set(null);
+    this.savingPin.set(true);
+    this.auth.removeCostPin(this.pinPw()).subscribe({
+      next: () => {
+        this.savingPin.set(false);
+        this.pinDone.set('PIN turned off. Costs are always shown to you.');
+        this.clearPinForm(form);
+        this.me.update((m) => (m ? { ...m, has_cost_pin: false } : m));
+      },
+      error: (err) => {
+        this.savingPin.set(false);
+        this.pinError.set(err?.error?.error ?? 'Could not turn the PIN off.');
+      },
+    });
+  }
+
+  private clearPinForm(form: HTMLFormElement) {
+    form.reset();   // the boxes themselves (what was typed may never have been drawn from the signals)
+    this.pin.set('');
+    this.pinAgain.set('');
+    this.pinPw.set('');
   }
 }

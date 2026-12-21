@@ -15,7 +15,7 @@ import { listDueAccounts } from './billPayment.service.js';
 // "Store money" is counted as in the end-of-day report: sales before tax, minus refunds, plus bill payment
 // fees. Commission is for admins; with blind closing, staff don't see money totals either.
 
-export type Actor = { tenantId: string; userId: number; role?: string };
+export type Actor = { tenantId: string; userId: number; role?: string; costsVisible?: boolean };
 
 const DAYS = 14;
 
@@ -71,7 +71,7 @@ export const getDashboard = async (db: PoolClient, actor: Actor) => {
     const lastWeek = days[days.length - 8] ?? null;
 
     // ---- commission this month (admins)
-    const month = admin
+    const month = admin && actor.costsVisible !== false
         ? (await db.query(
             `SELECT COALESCE(SUM(commission_amount), 0) AS commission, COUNT(*) AS count
              FROM payment_history

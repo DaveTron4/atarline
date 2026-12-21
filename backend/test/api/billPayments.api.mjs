@@ -81,7 +81,8 @@ check('cannot add an account to another store\'s customer', r.status === 404, r.
 // --- Payments
 r = await emp('POST', '/bill-payments', { subscription_id: metroAcc.id, amount: 40, payment_method: 'Cash', payment_service_id: portal.id });
 check('pay a saved account: default fee and commission applied', r.status === 201
-  && Number(r.body.customer_fee) === 3 && Number(r.body.commission_amount) === 1.2
+  && Number(r.body.customer_fee) === 3 && !('commission_amount' in r.body)
+  && Number((await admin('GET', `/bill-payments/${r.body.id}`)).body.commission_amount) === 1.2
   && Number(r.body.total_collected) === 43 && r.body.carrier_name === 'Metro by T-Mobile'
   && r.body.payment_service_name === 'Multi-carrier payment portal' && r.body.receipt_number === 2, r.body);
 const p1 = r.body;
@@ -91,7 +92,8 @@ check('account shows as paid after payment', r.body.status === 'paid', r.body);
 
 r = await emp('POST', '/bill-payments', { carrier_id: cricket.id, account_number: '678-555-0101', amount: 55, customer_fee: 0, payment_method: 'Card', confirmation_number: 'CRK-1' });
 check('walk-in payment without a saved account; fee waived; flat commission', r.status === 201
-  && r.body.subscription_id === null && Number(r.body.customer_fee) === 0 && Number(r.body.commission_amount) === 1.5
+  && r.body.subscription_id === null && Number(r.body.customer_fee) === 0
+  && Number((await admin('GET', `/bill-payments/${r.body.id}`)).body.commission_amount) === 1.5
   && r.body.account_number === '6785550101', r.body);
 const p2 = r.body;
 

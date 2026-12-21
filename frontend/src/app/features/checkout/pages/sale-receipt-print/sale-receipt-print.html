@@ -35,7 +35,9 @@
           <td>
             {{ i.quantity > 1 ? i.quantity + ' × ' : '' }}{{ i.description }}
             @if (i.imei) { <br /><span class="mono small">IMEI {{ i.imei }}</span> }
-            @if (i.carrier_lock) { <br /><span class="small">{{ i.carrier_lock }}</span> }
+            @if (i.imei && (i.storage || i.color || i.carrier_lock)) {
+              <br /><span class="small">{{ phoneLine(i) }}</span>
+            }
             @if (i.quantity > 1) { <br /><span class="small">{{ money(i.price_at_sale) }} each</span> }
             @if (i.list_price && Number(i.list_price) > Number(i.price_at_sale) && Number(i.price_at_sale) >= 0) {
               <br /><span class="small">Was {{ money(i.list_price) }}</span>

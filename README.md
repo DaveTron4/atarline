@@ -235,8 +235,26 @@ atarline/
 Admin only (the server answers 403 to staff, whatever the app shows; `test/api/roles.api.mjs` checks each one):
 logins, store settings, import, adding or changing products, prices and stock, refunds, voiding bill payments,
 carriers and payment services, the commission report, end-of-day history and changing a closed day, sending
-reminders, deleting customers and devices, and billing. Custom roles with per-store permissions are planned after
+reminders, deleting customers and devices, and billing. What the store pays and earns (product and phone costs,
+repair parts cost and profit, carrier commissions) is never sent to staff: the server takes those fields out of every
+answer to a staff login (`withoutCosts` in `utils/transaction.ts`), not just the app's screens.
+
+**Cost PIN (admins, optional):** for a counter computer staff or customers can see. An admin sets a 4-8 digit PIN in
+My account (needs their password; stored as a bcrypt hash). With one, that admin's login gets no costs, commissions
+or profit, and the commission report is refused, until they type the PIN (the lock in the top bar or any "••••").
+`POST /api/auth/unlock-costs { pin }` answers a 15-minute unlock token, which the app sends as `X-Cost-Unlock`.
+It's signed with a separate key, so it can't log in, and changing or removing the PIN ends it. 5 wrong PINs in a
+row lock the PIN for 15 minutes. While locked, saves leave costs and commission rates as they are. Answers to a
+locked admin carry `X-Costs-Locked: 1`. API answers are never cached by the browser (`Cache-Control: no-store`).
+`test/api/costPin.api.mjs` checks all of this. Custom roles with per-store permissions are planned after
 the pilot.
+
+### Keeping stores apart
+Every query is limited to the logged-in store (`tenant_id` comes from the signed login token, never from the
+request). `test/api/tenants.api.mjs` has one store try every route with another store's IDs (reading, changing,
+searching, and pointing its own new records at them) and checks that nothing is found and nothing changes. It also
+checks that forged or edited tokens are refused, and that a login's role is read from the database on each request,
+so an admin made staff loses admin rights at once.
 
 ### Logging in
 Every login names its store with a **Store ID** (the tenant's `subdomain` value, e.g. `mainstreet`).
@@ -438,8 +456,11 @@ one by IMEI/serial (`track_imei`, phones).
   barcode is typed.
 - `POST /api/products/:id/stock` - Counted products: `{ add }` a delivery or `{ set_quantity }` after a count
 - `GET /api/products/:id/units?status=in_stock|sold|removed` - The phones of an IMEI product
-- `POST /api/products/:id/units` - Receive phones: `{ imeis: [], condition, carrier_lock, color, storage, cost, price }`
-- `PUT /api/products/units/:unitId` - Edit a phone's details
+- `POST /api/products/:id/units` - Receive phones: `{ imeis: [], condition, carrier_lock, color, storage, cost, price,
+  battery_health, activation_lock, imei_status, source, notes }`. `battery_health` is 0-100 (%), `activation_lock`
+  (iCloud / Google) is `Off` or `On`, `imei_status` (blacklist check) is `Clean`, `Blacklisted` or `Unpaid balance`;
+  empty means not checked. Checkout warns about a locked, blacklisted or unpaid phone but doesn't block the sale.
+- `PUT /api/products/units/:unitId` - Edit one phone in stock (fields not sent keep their value)
 - `POST /api/products/units/:unitId/remove` - Take a phone out of stock `{ reason }`
 
 ### Repairs *(Pro+ only)*

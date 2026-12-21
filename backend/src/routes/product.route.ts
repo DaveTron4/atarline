@@ -1,8 +1,13 @@
 import { Router } from 'express';
 import productController from '../controllers/product.controller.js';
 import { isAdmin } from '../middleware/auth.middleware.js';
+import { requireNumericId } from '../utils/transaction.js';
 
 const router = Router();
+
+// IDs in the path must be whole numbers (anything else is "not found")
+router.param('id', requireNumericId);
+router.param('unitId', requireNumericId);
 
 // Inventory. Everyone can look things up (checkout needs it); admins change products and stock.
 

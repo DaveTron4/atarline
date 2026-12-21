@@ -14,6 +14,8 @@ export interface SaleItem {
   line_total: string;
   imei: string | null;
   carrier_lock: string | null;
+  color?: string | null;
+  storage?: string | null;
   ticket_number: number | null;
 }
 

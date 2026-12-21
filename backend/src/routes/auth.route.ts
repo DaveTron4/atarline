@@ -47,4 +47,11 @@ const accountLimiter = limiter(10, true);
 router.post('/change-password', verifyToken as any, accountLimiter, authController.changePassword as any);
 router.put('/me/email', verifyToken as any, accountLimiter, authController.updateEmail as any);
 
+// Cost PIN (admins): set or remove it (needs the password), and type it to see costs for 15 minutes.
+// Wrong PINs also lock that login's PIN for 15 minutes after 5 tries (services/account.service.ts).
+const costPinLimiter = limiter(10, true);
+router.put('/me/cost-pin', verifyToken as any, costPinLimiter, authController.putCostPin as any);
+router.delete('/me/cost-pin', verifyToken as any, costPinLimiter, authController.deleteCostPin as any);
+router.post('/unlock-costs', verifyToken as any, limiter(30), authController.unlockCosts as any);
+
 export default router;

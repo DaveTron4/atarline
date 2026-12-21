@@ -1,8 +1,12 @@
 import { Router } from 'express';
 import billController from '../controllers/billPayment.controller.js';
 import { isAdmin } from '../middleware/auth.middleware.js';
+import { requireNumericId } from '../utils/transaction.js';
 
 const router = Router();
+
+// IDs in the path must be whole numbers (anything else is "not found")
+router.param('id', requireNumericId);
 
 // Carrier bill payments. All staff take payments; admins set up carriers, void payments and see the report.
 

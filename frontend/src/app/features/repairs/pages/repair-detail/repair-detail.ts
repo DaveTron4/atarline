@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { untracked, effect, Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,13 +25,21 @@ import { apiError, fromDateTimeLocal, isOverdue, money, toDateTimeLocal } from '
 type StatusAction = { status: RepairStatus; label: string; primary?: boolean };
 
 // One repair ticket: move it through the workflow, record parts and payments, hand it back to the customer.
+import { CostsService } from '../../../../core/services/costs';
+import { Cost } from '../../../../shared/components/cost/cost';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-repair-detail',
-  imports: [DatePipe, RouterLink, ReactiveFormsModule],
+  imports: [Cost, DatePipe, RouterLink, ReactiveFormsModule],
   templateUrl: './repair-detail.html',
 })
 export class RepairDetail {
+  costs = inject(CostsService);
+  // Costs were unlocked or locked: load again, so the amounts appear or go
+  private reloadOnCosts = effect(() => {
+    if (this.costs.version()) untracked(() => this.reloadTicket());
+  });
   private route = inject(ActivatedRoute);
   private repairService = inject(RepairService);
   private productService = inject(ProductService);
@@ -134,6 +142,14 @@ export class RepairDetail {
   }
 
   ngOnInit() {
+    this.reloadTicket();
+    this.repairService.getTechnicians().subscribe({ next: (t) => this.technicians.set(t) });
+    this.productService.getProducts().subscribe({ next: (p) => this.products.set(p) });
+    this.settingsService.load().subscribe();
+    this.loadReadyEmails();
+  }
+
+  reloadTicket() {
     this.repairService.getRepair(this.id).subscribe({
       next: (t) => {
         this.ticket.set(t);
@@ -144,10 +160,6 @@ export class RepairDetail {
         this.loading.set(false);
       },
     });
-    this.repairService.getTechnicians().subscribe({ next: (t) => this.technicians.set(t) });
-    this.productService.getProducts().subscribe({ next: (p) => this.products.set(p) });
-    this.settingsService.load().subscribe();
-    this.loadReadyEmails();
   }
 
   private loadReadyEmails() {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { untracked, effect, Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BillPaymentService } from '../../../../core/services/bill-payment';
 import { StoreSettingsService } from '../../../../core/services/store-settings';
@@ -16,13 +16,21 @@ const carrierForm = () => new FormGroup({
 
 // Admin setup for bill payments: the store's carriers (commission and fee), where payments are sent,
 // and the bill settings (time zone, due-soon window, receipt note).
+import { CostsService } from '../../../../core/services/costs';
+import { Cost } from '../../../../shared/components/cost/cost';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-bill-setup',
-  imports: [ReactiveFormsModule],
+  imports: [Cost, ReactiveFormsModule],
   templateUrl: './bill-setup.html',
 })
 export class BillSetup {
+  costs = inject(CostsService);
+  // Costs were unlocked or locked: load again, so the amounts appear or go
+  private reloadOnCosts = effect(() => {
+    if (this.costs.version()) untracked(() => this.loadCarriers());
+  });
   private bills = inject(BillPaymentService);
   private settingsService = inject(StoreSettingsService);
 

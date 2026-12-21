@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { LookupResult, Product, ProductInput, ProductUnit, ReceiveUnitsInput, UnitStatus } from '../../shared/models/product.interface';
+import { LookupResult, Product, ProductInput, ProductUnit, ReceiveUnitsInput, UnitDetailsInput, UnitStatus } from '../../shared/models/product.interface';
 
 // Inventory: products, stock and phones tracked by IMEI. Changes are admin-only on the server.
 @Injectable({ providedIn: 'root' })
@@ -53,6 +53,10 @@ export class ProductService {
 
   receiveUnits(productId: number, input: ReceiveUnitsInput) {
     return this.http.post<{ received: number; product: Product }>(`${this.apiUrl}/${productId}/units`, input);
+  }
+
+  updateUnit(unitId: number, input: UnitDetailsInput) {
+    return this.http.put<ProductUnit>(`${this.apiUrl}/units/${unitId}`, input);
   }
 
   removeUnit(unitId: number, reason: string) {

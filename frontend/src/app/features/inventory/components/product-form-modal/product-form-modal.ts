@@ -6,6 +6,8 @@ import { apiError } from '../../../../shared/utils/format';
 
 // Add or edit a product (admins). Stock isn't edited here: counted products use "Adjust stock",
 // phones tracked by IMEI are received one by one.
+import { CostsService } from '../../../../core/services/costs';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-product-form-modal',
@@ -13,6 +15,7 @@ import { apiError } from '../../../../shared/utils/format';
   templateUrl: './product-form-modal.html',
 })
 export class ProductFormModal {
+  costs = inject(CostsService);
   hasBarcode = signal(false);
   private products = inject(ProductService);
 
@@ -49,7 +52,7 @@ export class ProductFormModal {
         barcode: p.barcode ?? '',
         category: p.category,
         price: Number(p.price),
-        cost: p.cost === null ? null : Number(p.cost),
+        cost: p.cost == null ? null : Number(p.cost),   // missing while costs are locked
         min_stock_level: p.min_stock_level,
         track_imei: p.track_imei,
         is_taxable: p.is_taxable,

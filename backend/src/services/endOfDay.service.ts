@@ -19,7 +19,7 @@ import { localDate } from '../utils/billCycle.js';
 // who can close the day (anyone or admins), and blind closing (staff count without seeing the expected cash).
 // All amounts are worked out in cents and returned as numbers in dollars.
 
-export type Actor = { tenantId: string; userId: number; role?: string };
+export type Actor = { tenantId: string; userId: number; role?: string; costsVisible?: boolean };
 
 const isAdmin = (actor: Actor) => actor.role === 'admin' || actor.role === 'superadmin';
 const isCash = (method: string | null | undefined) => (method ?? '').trim().toLowerCase() === 'cash';
@@ -225,14 +225,15 @@ type Report = Awaited<ReturnType<typeof buildReport>>;
 
 /** Staff see the money they handle; what the store earns from carriers and per-person totals are for admins. */
 const forRole = <T extends Partial<Report>>(report: T, actor: Actor): T => {
-    if (isAdmin(actor)) return report;
+    if (isAdmin(actor) && actor.costsVisible !== false) return report;
     const copy: any = structuredClone(report);
     if (copy.split) delete copy.split.commission_expected;
     if (copy.bill_payments) {
         delete copy.bill_payments.commission;
         copy.bill_payments.by_carrier = copy.bill_payments.by_carrier.map(({ commission, ...rest }: any) => rest);
     }
-    delete copy.by_employee;
+    // An admin with costs locked still sees per-person totals; only commission is hidden
+    if (!isAdmin(actor)) delete copy.by_employee;
     return copy;
 };
 
