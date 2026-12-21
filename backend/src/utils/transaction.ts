@@ -5,15 +5,25 @@ import { pool } from '../config/database.js';
 import { HttpError } from './httpError.js';
 import { logError } from '../config/errorReporting.js';
 
-export type RequestActor = { tenantId: string; userId: number; role: string };
+export type RequestActor = { tenantId: string; userId: number; role: string; costsVisible?: boolean };
 
 export type TransactionHandler = (db: PoolClient, actor: RequestActor, req: AuthRequest) => Promise<unknown>;
 
 // What the store pays and earns: only admins get these. They're taken out of every answer to staff here,
 // so a new route can't send them by mistake (hiding them in the app isn't enough: the browser still gets them).
-const ADMIN_ONLY_FIELDS = new Set(['cost', 'unit_cost', 'parts_cost', 'commission_amount', 'commission_type', 'commission_value']);
+// An admin with a cost PIN gets them only after typing it (middleware/auth.middleware.ts).
+const ADMIN_ONLY_FIELDS = new Set([
+    'cost', 'unit_cost', 'parts_cost', 'commission_amount', 'commission_type', 'commission_value', 'commission', 'commission_expected',
+]);
+// What can't be changed without seeing it: a locked admin's save keeps the current cost (fields not sent keep their value)
+const COST_INPUT_FIELDS = ['cost', 'commission_type', 'commission_value'];
 
 export const canSeeCosts = (role: string) => role === 'admin' || role === 'superadmin';
+
+/** Thrown by admin pages that are all about money earned (the commission report) while costs are locked */
+export const requireCostsVisible = (actor: RequestActor) => {
+    if (actor.costsVisible === false) throw new HttpError(403, 'Type your cost PIN to see this.');
+};
 
 export const withoutCosts = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(withoutCosts);
@@ -30,14 +40,18 @@ export const withoutCosts = (value: unknown): unknown => {
 export const inTransaction = (handler: TransactionHandler, successStatus = 200) =>
     async (req: AuthRequest, res: Response) => {
         if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-        const actor = { tenantId: req.user.tenant_id, userId: req.user.id, role: req.user.role };
+        const costsVisible = req.user.costs_visible ?? canSeeCosts(req.user.role);
+        const actor = { tenantId: req.user.tenant_id, userId: req.user.id, role: req.user.role, costsVisible };
+        if (!costsVisible && req.body && typeof req.body === 'object' && !Array.isArray(req.body)) {
+            for (const field of COST_INPUT_FIELDS) delete req.body[field];
+        }
 
         const db = await pool.connect();
         try {
             await db.query('BEGIN');
             const result = await handler(db, actor, req);
             await db.query('COMMIT');
-            return res.status(successStatus).json(canSeeCosts(actor.role) ? result : withoutCosts(result));
+            return res.status(successStatus).json(costsVisible ? result : withoutCosts(result));
         } catch (err) {
             await db.query('ROLLBACK');
             if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });

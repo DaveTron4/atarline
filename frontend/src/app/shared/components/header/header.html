@@ -36,6 +36,19 @@
   </div>
 
   <div class="ml-auto flex items-center gap-2">
+    @if (costs.usesPin()) {
+      @if (costs.locked()) {
+        <button type="button" class="icon-btn" (click)="costs.dialogOpen.set(true)" aria-label="Costs hidden. Type your cost PIN to show them" title="Show costs">
+          <svg lucideIcon="lock" class="h-5 w-5" aria-hidden="true"></svg>
+        </button>
+      } @else {
+        <button type="button" class="flex h-10 items-center gap-1.5 rounded-full bg-primary-light px-3 text-sm font-bold text-primary-ink"
+          (click)="costs.lock()" [attr.aria-label]="'Costs shown for ' + costs.minutesLeft() + ' more minutes. Hide them now'" title="Hide costs now">
+          <svg lucideIcon="lock-open" class="h-4 w-4" aria-hidden="true"></svg>
+          <span>{{ costs.minutesLeft() }} min</span>
+        </button>
+      }
+    }
     <button type="button" class="icon-btn" (click)="theme.toggle()"
       [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
       [attr.title]="theme.isDark() ? 'Light mode' : 'Dark mode'">

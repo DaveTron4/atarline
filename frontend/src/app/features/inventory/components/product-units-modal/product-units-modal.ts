@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { untracked, effect, Component, computed, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ProductService } from '../../../../core/services/product';
@@ -14,13 +14,21 @@ const CARRIER_LOCKS = ['Unlocked', 'AT&T', 'T-Mobile', 'Verizon', 'Metro', 'Cric
 // The phones of one product tracked by IMEI: what's in stock, what sold, and receiving new ones (admins).
 // Receiving: scan the IMEIs one per line; the details below apply to all of them. Admins can edit one phone
 // in stock afterwards (a batch with different colors, a battery checked later).
+import { CostsService } from '../../../../core/services/costs';
+import { Cost } from '../../../../shared/components/cost/cost';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-product-units-modal',
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [Cost, DatePipe, ReactiveFormsModule],
   templateUrl: './product-units-modal.html',
 })
 export class ProductUnitsModal {
+  costs = inject(CostsService);
+  // Costs were unlocked or locked: load again, so the amounts appear or go
+  private reloadOnCosts = effect(() => {
+    if (this.costs.version()) untracked(() => this.load());
+  });
   private products = inject(ProductService);
 
   product = input.required<Product>();
@@ -163,7 +171,7 @@ export class ProductUnitsModal {
       carrier_lock: unit.carrier_lock ?? 'Unlocked',
       color: unit.color ?? '',
       storage: unit.storage ?? '',
-      cost: unit.cost === null ? null : Number(unit.cost),
+      cost: unit.cost == null ? null : Number(unit.cost),
       price: unit.price === null ? null : Number(unit.price),
       battery_health: unit.battery_health,
       activation_lock: unit.activation_lock ?? '',

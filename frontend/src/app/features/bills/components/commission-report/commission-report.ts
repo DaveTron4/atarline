@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { untracked, effect, Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { BillPaymentService } from '../../../../core/services/bill-payment';
 import { StoreSettingsService } from '../../../../core/services/store-settings';
 import { CommissionReport } from '../../../../shared/models/billPayment.interface';
@@ -6,12 +6,19 @@ import { apiError, money, todayIn } from '../../../../shared/utils/format';
 
 // Monthly (or any range) totals per carrier and per payment service, so the store can check the
 // commission each carrier actually paid against what it should have paid.
+import { CostsService } from '../../../../core/services/costs';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-commission-report',
   templateUrl: './commission-report.html',
 })
 export class CommissionReportView {
+  costs = inject(CostsService);
+  // Costs were unlocked or locked: load again, so the amounts appear or go
+  private reloadOnCosts = effect(() => {
+    if (this.costs.version()) untracked(() => this.load());
+  });
   private bills = inject(BillPaymentService);
   private settingsService = inject(StoreSettingsService);
 
@@ -47,6 +54,10 @@ export class CommissionReportView {
   }
 
   load() {
+    if (this.costs.locked()) {
+      this.report.set(null);
+      return;
+    }
     this.loading.set(true);
     this.error.set(null);
     this.bills.getReport(this.from(), this.to()).subscribe({

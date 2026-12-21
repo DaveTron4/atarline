@@ -5,7 +5,7 @@
       <p class="page-subtitle">
         {{ products().length }} products
         @if (lowCount() > 0) { · <button type="button" class="font-semibold text-amber-700 hover:underline" (click)="lowStockOnly.set(true)">{{ lowCount() }} low on stock</button> }
-        @if (isAdmin() && stockValue() > 0) { · {{ money(stockValue()) }} at cost }
+        @if (costs.visible() && stockValue() > 0) { · {{ money(stockValue()) }} at cost }
       </p>
     </div>
     @if (isAdmin()) {
@@ -95,7 +95,7 @@
             </td>
             <td class="px-3 py-2 text-gray-700">{{ p.category }}</td>
             <td class="px-3 py-2 text-right">{{ money(p.price) }}</td>
-            @if (isAdmin()) { <td class="px-3 py-2 text-right text-gray-600">{{ p.cost === null ? '—' : money(p.cost) }}</td> }
+            @if (isAdmin()) { <td class="px-3 py-2 text-right text-gray-600"><app-cost [value]="p.cost" /></td> }
             <td class="px-3 py-2 text-right">
               <span class="font-semibold" [class.text-amber-700]="isLow(p)">{{ p.stock_quantity }}</span>
               @if (isLow(p) && p.is_active) { <span class="block text-xs text-amber-700">Low</span> }

@@ -1,4 +1,4 @@
-import { inTransaction, idParam } from '../utils/transaction.js';
+import { inTransaction, idParam, requireCostsVisible } from '../utils/transaction.js';
 import * as bills from '../services/billPayment.service.js';
 
 // Carrier bill payments, carriers and payment services. The rules live in services/billPayment.service.ts.
@@ -26,7 +26,10 @@ const voidPayment = inTransaction((db, actor, req) => bills.voidPayment(db, acto
 const listDue = inTransaction((db, actor) => bills.listDueAccounts(db, actor.tenantId));
 
 // GET /api/bill-payments/report?from=&to=  (admins)
-const report = inTransaction((db, actor, req) => bills.commissionReport(db, actor.tenantId, req.query));
+const report = inTransaction((db, actor, req) => {
+    requireCostsVisible(actor);
+    return bills.commissionReport(db, actor.tenantId, req.query);
+});
 
 // ---------- Carriers ----------
 

@@ -8,5 +8,7 @@ export interface AuthResponse {
     fullName: string;
     email?: string;
     role: 'superadmin' | 'admin' | 'employee';
+    /** An admin whose costs stay hidden until they type their cost PIN */
+    hasCostPin?: boolean;
   };
 }

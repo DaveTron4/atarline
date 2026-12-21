@@ -237,7 +237,16 @@ logins, store settings, import, adding or changing products, prices and stock, r
 carriers and payment services, the commission report, end-of-day history and changing a closed day, sending
 reminders, deleting customers and devices, and billing. What the store pays and earns (product and phone costs,
 repair parts cost and profit, carrier commissions) is never sent to staff: the server takes those fields out of every
-answer to a staff login (`withoutCosts` in `utils/transaction.ts`), not just the app's screens. Custom roles with per-store permissions are planned after
+answer to a staff login (`withoutCosts` in `utils/transaction.ts`), not just the app's screens.
+
+**Cost PIN (admins, optional):** for a counter computer staff or customers can see. An admin sets a 4-8 digit PIN in
+My account (needs their password; stored as a bcrypt hash). With one, that admin's login gets no costs, commissions
+or profit, and the commission report is refused, until they type the PIN (the lock in the top bar or any "••••").
+`POST /api/auth/unlock-costs { pin }` answers a 15-minute unlock token, which the app sends as `X-Cost-Unlock`.
+It's signed with a separate key, so it can't log in, and changing or removing the PIN ends it. 5 wrong PINs in a
+row lock the PIN for 15 minutes. While locked, saves leave costs and commission rates as they are. Answers to a
+locked admin carry `X-Costs-Locked: 1`. API answers are never cached by the browser (`Cache-Control: no-store`).
+`test/api/costPin.api.mjs` checks all of this. Custom roles with per-store permissions are planned after
 the pilot.
 
 ### Keeping stores apart

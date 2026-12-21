@@ -65,7 +65,9 @@
             <label class="field">Bought from
               <input formControlName="source" placeholder="Supplier or trade-in" />
             </label>
-            <label class="field">Cost each <input type="number" min="0" step="0.01" formControlName="cost" [placeholder]="product().cost === null ? 'Optional' : money(product().cost) + ' (product cost)'" /></label>
+            @if (costs.visible()) {
+              <label class="field">Cost each <input type="number" min="0" step="0.01" formControlName="cost" [placeholder]="product().cost === null || product().cost === undefined ? 'Optional' : money(product().cost) + ' (product cost)'" /></label>
+            }
             <label class="field">Price each <input type="number" min="0" step="0.01" formControlName="price" [placeholder]="money(product().price) + ' (product price)'" /></label>
             <label class="field col-span-2 md:col-span-3">Notes
               <input formControlName="notes" placeholder="Scratches, missing charger, screen replaced…" />
@@ -126,7 +128,7 @@
                   }
                 </td>
                 <td class="px-3 py-2 text-right">{{ money(u.sale_price) }}</td>
-                @if (isAdmin()) { <td class="px-3 py-2 text-right text-gray-600">{{ u.cost === null ? '—' : money(u.cost) }}</td> }
+                @if (isAdmin()) { <td class="px-3 py-2 text-right text-gray-600"><app-cost [value]="u.cost" /></td> }
                 <td class="px-3 py-2">
                   @switch (u.status) {
                     @case ('in_stock') { <span class="status-badge border-green-200 bg-green-50 text-green-800">In stock</span>

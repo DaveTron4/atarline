@@ -6,11 +6,12 @@ import { AuthResponse } from '../../shared/models/authResponse.interface';
 import { environment } from '../../../environments/environment';
 import { PlanService } from './plan';
 import { StoreSettingsService } from './store-settings';
+import { CostsService } from './costs';
 
 const STORE_ID_KEY = 'atarline_store_id';
 const LOGOUT_REASON_KEY = 'atarline_logout_reason';
 
-export type MyAccount = { username: string; full_name: string | null; email: string | null; role: string; store_id: string };
+export type MyAccount = { username: string; full_name: string | null; email: string | null; role: string; store_id: string; has_cost_pin?: boolean };
 export type ResetLinkInfo = { username: string; store_name: string; store_id: string };
 
 @Injectable({
@@ -22,10 +23,15 @@ export class AuthService {
   private router = inject(Router);
   private planService = inject(PlanService);
   private storeSettings = inject(StoreSettingsService);
+  private costs = inject(CostsService);
   
   private apiUrl = `${environment.apiUrl}/auth`;
 
   currentUser = signal<AuthResponse['user'] | null>(this.getUserFromStorage());
+
+  constructor() {
+    this.costs.setUser(this.currentUser());
+  }
 
   // ==========================================================
   // LOGIN METHOD
@@ -48,6 +54,7 @@ export class AuthService {
         this.saveStoreId(storeId);
 
         this.currentUser.set(response.user);
+        this.costs.setUser(response.user);
 
         const returnUrl = this.router.routerState.snapshot.root.queryParams['returnUrl'] || '/dashboard';
         this.router.navigateByUrl(returnUrl);
@@ -70,6 +77,7 @@ export class AuthService {
     localStorage.removeItem('atarline_user');
 
     this.currentUser.set(null);
+    this.costs.setUser(null);
     this.planService.clear();
     this.storeSettings.clear();
 
@@ -122,7 +130,37 @@ export class AuthService {
   }
 
   me() {
-    return this.http.get<MyAccount>(`${this.apiUrl}/me`);
+    return this.http.get<MyAccount>(`${this.apiUrl}/me`).pipe(tap((me) => this.rememberCostPin(!!me.has_cost_pin)));
+  }
+
+  // =========================================================
+  // Cost PIN (admins)
+  // =========================================================
+  setCostPin(pin: string, currentPassword: string) {
+    return this.http
+      .put<{ has_cost_pin: boolean }>(`${this.apiUrl}/me/cost-pin`, { pin, current_password: currentPassword })
+      .pipe(tap((r) => this.rememberCostPin(r.has_cost_pin)));
+  }
+
+  removeCostPin(currentPassword: string) {
+    return this.http
+      .delete<{ has_cost_pin: boolean }>(`${this.apiUrl}/me/cost-pin`, { body: { current_password: currentPassword } })
+      .pipe(tap((r) => this.rememberCostPin(r.has_cost_pin)));
+  }
+
+  private rememberCostPin(hasCostPin: boolean) {
+    const user = this.currentUser();
+    if (!user) return;
+    if (user.hasCostPin !== hasCostPin) {
+      const next = { ...user, hasCostPin };
+      this.currentUser.set(next);
+      try {
+        localStorage.setItem('atarline_user', JSON.stringify(next));
+      } catch {
+        // Storage unavailable: it's read again from the server next time
+      }
+    }
+    this.costs.setHasPin(hasCostPin);
   }
 
   /** Other devices are logged out; this one gets a fresh login */

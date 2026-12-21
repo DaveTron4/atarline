@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { untracked, effect, Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -11,13 +11,21 @@ import { ProductUnitsModal } from '../../components/product-units-modal/product-
 import { PrintLabelsModal } from '../../components/print-labels-modal/print-labels-modal';
 
 // Inventory: what's on the shelf. Everyone can look; admins add products, receive stock and phones.
+import { CostsService } from '../../../../core/services/costs';
+import { Cost } from '../../../../shared/components/cost/cost';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-inventory-dashboard',
-  imports: [RouterLink, ProductFormModal, ProductUnitsModal, PrintLabelsModal],
+  imports: [Cost, RouterLink, ProductFormModal, ProductUnitsModal, PrintLabelsModal],
   templateUrl: './inventory-dashboard.html',
 })
 export class InventoryDashboard {
+  costs = inject(CostsService);
+  // Costs were unlocked or locked: load again, so the amounts appear or go
+  private reloadOnCosts = effect(() => {
+    if (this.costs.version()) untracked(() => this.load());
+  });
   private productService = inject(ProductService);
   private authService = inject(AuthService);
   private destroyRef = inject(DestroyRef);

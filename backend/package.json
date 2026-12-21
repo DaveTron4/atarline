@@ -17,7 +17,7 @@
     "user:reset-password:prod": "node ./dist/scripts/resetPassword.js",
     "reminders:run": "tsx ./src/scripts/runReminders.ts",
     "reminders:run:prod": "node ./dist/scripts/runReminders.js",
-    "test:api": "node test/api/repairs.api.mjs && node test/api/billPayments.api.mjs && node test/api/checkout.api.mjs && node test/api/endOfDay.api.mjs && node test/api/reminders.api.mjs && node test/api/dashboard.api.mjs && node test/api/barcodes.api.mjs && node test/api/passwords.api.mjs && node test/api/import.api.mjs && node test/api/roles.api.mjs && node test/api/tenants.api.mjs && node test/api/phones.api.mjs"
+    "test:api": "node test/api/repairs.api.mjs && node test/api/billPayments.api.mjs && node test/api/checkout.api.mjs && node test/api/endOfDay.api.mjs && node test/api/reminders.api.mjs && node test/api/dashboard.api.mjs && node test/api/barcodes.api.mjs && node test/api/passwords.api.mjs && node test/api/import.api.mjs && node test/api/roles.api.mjs && node test/api/tenants.api.mjs && node test/api/phones.api.mjs && node test/api/costPin.api.mjs"
   },
   "keywords": [],
   "author": "",

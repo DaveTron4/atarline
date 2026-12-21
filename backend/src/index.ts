@@ -53,7 +53,7 @@ const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:4200')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: allowedOrigins, exposedHeaders: ['X-Costs-Locked'] }));
 
 // Errors from staff's browsers (small, public, rate-limited)
 app.use('/api/client-errors', express.json({ limit: '32kb' }), clientErrorRoutes);
@@ -61,6 +61,13 @@ app.use('/api/client-errors', express.json({ limit: '32kb' }), clientErrorRoutes
 // Spreadsheet imports send up to 5,000 rows; everything else is small
 app.use('/api/import', express.json({ limit: '10mb' }));
 app.use(express.json({ limit: '1mb' }));
+
+// API answers hold private data (customers, costs): never kept in the browser's cache. (A cached answer could
+// also replay an old "costs locked" header after the PIN was typed.)
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
 // API Routes
 app.use('/api', routes);

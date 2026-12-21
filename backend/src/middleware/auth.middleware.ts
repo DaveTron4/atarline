@@ -5,6 +5,7 @@ import type { AuthRequest } from '../models/authRequest.interface.js';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { pool } from '../config/database.js';
+import { COST_UNLOCK_HEADER, isCostUnlockValid } from '../utils/costUnlock.js';
 
 // The Token Verifier
 // Checks the token's signature, then that the login still works: it hasn't been turned off, and the
@@ -32,9 +33,14 @@ export const verifyToken = async (req: AuthRequest, res: Response, next: NextFun
     return res.status(403).json({ error: 'Invalid token.' });
   }
 
+  // Only login tokens log in (never another kind of token signed by this server)
+  if (!decoded || typeof decoded !== 'object' || decoded.purpose !== undefined) {
+    return res.status(403).json({ error: 'Invalid token.' });
+  }
+
   try {
     const r = await pool.query(
-      'SELECT role, password_changed_at, disabled_at FROM users WHERE id = $1 AND tenant_id = $2',
+      'SELECT role, password_changed_at, disabled_at, cost_pin_hash IS NOT NULL AS has_cost_pin, cost_pin_set_at FROM users WHERE id = $1 AND tenant_id = $2',
       [decoded.id, decoded.tenant_id]
     );
     const user = r.rows[0];
@@ -46,6 +52,13 @@ export const verifyToken = async (req: AuthRequest, res: Response, next: NextFun
       return res.status(401).json({ error: 'Your password was changed. Please log in again.' });
     }
     decoded.role = user.role;
+    // Costs: admins only, and an admin with a cost PIN only after typing it (X-Cost-Unlock)
+    const admin = user.role === 'admin' || user.role === 'superadmin';
+    decoded.costs_locked = admin && user.has_cost_pin
+      && !isCostUnlockValid(req.headers[COST_UNLOCK_HEADER], decoded.id, decoded.tenant_id, user.cost_pin_set_at);
+    decoded.costs_visible = admin && !decoded.costs_locked;
+    // Tells the app when its unlock no longer counts (ended, or the PIN changed on another device)
+    if (decoded.costs_locked) res.setHeader('X-Costs-Locked', '1');
   } catch (err) {
     logError('Login check failed:', err);
     return res.status(500).json({ error: 'Internal Server Error' });

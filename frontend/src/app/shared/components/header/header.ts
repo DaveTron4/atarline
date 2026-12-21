@@ -2,7 +2,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Output, computed, in
 import { Router } from '@angular/router';
 import { forkJoin, of, Subject, Subscription } from 'rxjs';
 import { catchError, debounceTime, switchMap } from 'rxjs/operators';
-import { LucideDynamicIcon, provideLucideIcons, LucideMenu, LucideSearch, LucideMoon, LucideSun, LucideMonitor, LucideLogOut, LucideX, LucideKeyRound } from '@lucide/angular';
+import { LucideDynamicIcon, provideLucideIcons, LucideMenu, LucideSearch, LucideMoon, LucideSun, LucideMonitor, LucideLogOut, LucideX, LucideKeyRound, LucideLock, LucideLockOpen } from '@lucide/angular';
 
 import { AuthService } from '../../../core/services/auth';
 import { ThemeService, ThemeMode } from '../../../core/services/theme';
@@ -10,6 +10,7 @@ import { ClientService } from '../../../core/services/client';
 import { ProductService } from '../../../core/services/product';
 import { RepairService } from '../../../core/services/repair';
 import { PlanService } from '../../../core/services/plan';
+import { CostsService } from '../../../core/services/costs';
 import { Client } from '../../models/client.interface';
 
 type Result = { kind: 'Customer' | 'Repair' | 'Product'; title: string; detail: string; link: unknown[]; query?: Record<string, string> };
@@ -22,7 +23,7 @@ type Result = { kind: 'Customer' | 'Repair' | 'Product'; title: string; detail: 
   imports: [LucideDynamicIcon],
   templateUrl: './header.html',
   providers: [
-    provideLucideIcons(LucideMenu, LucideSearch, LucideMoon, LucideSun, LucideMonitor, LucideLogOut, LucideX, LucideKeyRound),
+    provideLucideIcons(LucideMenu, LucideSearch, LucideMoon, LucideSun, LucideMonitor, LucideLogOut, LucideX, LucideKeyRound, LucideLock, LucideLockOpen),
   ],
 })
 export class Header {
@@ -36,6 +37,7 @@ export class Header {
   private router = inject(Router);
   private el = inject(ElementRef);
   theme = inject(ThemeService);
+  costs = inject(CostsService);
 
   user = this.authService.currentUser;
   initials = computed(() => {
