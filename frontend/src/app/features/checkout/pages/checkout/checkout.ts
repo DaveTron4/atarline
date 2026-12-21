@@ -16,6 +16,7 @@ import { Client } from '../../../../shared/models/client.interface';
 import { RepairTicket } from '../../../../shared/models/repair.interface';
 import { apiError, money, phone, todayIn } from '../../../../shared/utils/format';
 import { SaleDetailModal } from '../../components/sale-detail-modal/sale-detail-modal';
+import { unitSummary, unitWarnings } from '../../../../shared/utils/unit-details';
 
 type View = 'register' | 'sales' | 'setup';
 
@@ -255,7 +256,11 @@ export class Checkout {
   }
 
   unitDetails(u: ProductUnit) {
-    return [u.condition, u.carrier_lock, u.color, u.storage].filter(Boolean).join(' · ');
+    return unitSummary(u);
+  }
+
+  unitWarnings(u: ProductUnit) {
+    return unitWarnings(u);
   }
 
   addUnit(unit: ProductUnit, product: Product) {
@@ -274,7 +279,7 @@ export class Checkout {
         kind: 'unit',
         id: unit.id,
         description: product.name,
-        detail: [`IMEI ${unit.imei}`, this.unitDetails(unit)].filter(Boolean).join(' · '),
+        detail: [`IMEI ${unit.imei}`, this.unitDetails(unit), ...unitWarnings(unit).map((w) => `Warning: ${w}`)].filter(Boolean).join(' · '),
         quantity: 1,
         listCents: price,
         priceCents: price,

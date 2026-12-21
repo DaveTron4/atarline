@@ -317,7 +317,7 @@ export const getSale = async (db: PoolClient, tenantId: string, id: unknown) => 
     `SELECT si.id, si.product_id, si.product_unit_id, si.repair_ticket_id, si.description, si.quantity,
             si.price_at_sale, si.list_price, si.tax_amount, si.refunded_quantity, si.refund_of_item_id,
             (si.price_at_sale * si.quantity) AS line_total,
-            pu.imei, pu.carrier_lock, rt.ticket_number
+            pu.imei, pu.carrier_lock, pu.color, pu.storage, rt.ticket_number
      FROM sale_items si
      LEFT JOIN product_units pu ON pu.id = si.product_unit_id
      LEFT JOIN repair_tickets rt ON rt.id = si.repair_ticket_id

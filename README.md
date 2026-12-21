@@ -445,8 +445,11 @@ one by IMEI/serial (`track_imei`, phones).
   barcode is typed.
 - `POST /api/products/:id/stock` - Counted products: `{ add }` a delivery or `{ set_quantity }` after a count
 - `GET /api/products/:id/units?status=in_stock|sold|removed` - The phones of an IMEI product
-- `POST /api/products/:id/units` - Receive phones: `{ imeis: [], condition, carrier_lock, color, storage, cost, price }`
-- `PUT /api/products/units/:unitId` - Edit a phone's details
+- `POST /api/products/:id/units` - Receive phones: `{ imeis: [], condition, carrier_lock, color, storage, cost, price,
+  battery_health, activation_lock, imei_status, source, notes }`. `battery_health` is 0-100 (%), `activation_lock`
+  (iCloud / Google) is `Off` or `On`, `imei_status` (blacklist check) is `Clean`, `Blacklisted` or `Unpaid balance`;
+  empty means not checked. Checkout warns about a locked, blacklisted or unpaid phone but doesn't block the sale.
+- `PUT /api/products/units/:unitId` - Edit one phone in stock (fields not sent keep their value)
 - `POST /api/products/units/:unitId/remove` - Take a phone out of stock `{ reason }`
 
 ### Repairs *(Pro+ only)*

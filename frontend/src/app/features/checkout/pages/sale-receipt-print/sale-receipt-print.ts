@@ -33,6 +33,11 @@ export class SaleReceiptPrint {
   money = money;
   Number = Number;
 
+  /** Under a phone on the receipt: "128GB · Blue · Unlocked" */
+  phoneLine(i: { storage?: string | null; color?: string | null; carrier_lock: string | null }) {
+    return [i.storage, i.color, i.carrier_lock].filter(Boolean).join(' · ');
+  }
+
   paperWidth = computed(() => this.settings()?.receipt_paper_width_mm ?? 80);
 
   storeAddress = computed(() => {

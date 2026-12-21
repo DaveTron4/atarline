@@ -36,6 +36,11 @@ export interface ProductInput {
 export const PRODUCT_CATEGORIES = ['Phone', 'Tablet', 'Case', 'Screen protector', 'Charger', 'Cable', 'Audio', 'Part', 'Accessory', 'Service', 'Other'];
 
 export const UNIT_CONDITIONS = ['New', 'Open box', 'Like new', 'Good', 'Fair', 'Refurbished'];
+export const ACTIVATION_LOCKS = ['Off', 'On'];
+export const IMEI_STATUSES = ['Clean', 'Blacklisted', 'Unpaid balance'];
+/** Suggestions only: any color or size can be typed */
+export const COMMON_COLORS = ['Black', 'White', 'Silver', 'Gold', 'Blue', 'Green', 'Red', 'Purple', 'Pink', 'Yellow', 'Gray', 'Graphite', 'Natural Titanium'];
+export const COMMON_STORAGE = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
 
 export type UnitStatus = 'in_stock' | 'sold' | 'removed';
 
@@ -53,6 +58,10 @@ export interface ProductUnit {
   price: string | null;        // this phone's own price, if different from the product's
   sale_price: string;          // what it sells for (its own price or the product's)
   notes: string | null;
+  battery_health: number | null;     // percent
+  activation_lock: string | null;    // iCloud / Google lock: 'Off' | 'On', null = not checked
+  imei_status: string | null;        // 'Clean' | 'Blacklisted' | 'Unpaid balance', null = not checked
+  source: string | null;             // where it came from (supplier, trade-in)
   status: UnitStatus;
   received_at: string;
   sold_at: string | null;
@@ -69,7 +78,15 @@ export interface ReceiveUnitsInput {
   storage?: string | null;
   cost?: number | null;
   price?: number | null;
+  battery_health?: number | null;
+  activation_lock?: string | null;
+  imei_status?: string | null;
+  source?: string | null;
+  notes?: string | null;
 }
+
+/** Changing one phone: the same details as receiving, without the IMEIs */
+export type UnitDetailsInput = Omit<ReceiveUnitsInput, 'imeis'>;
 
 /** What a scanned or typed code is */
 export type LookupResult =
