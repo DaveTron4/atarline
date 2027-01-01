@@ -29,8 +29,8 @@
     "@angular/forms": "^22.3.2",
     "@angular/platform-browser": "^22.3.2",
     "@angular/router": "^22.3.2",
-    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
-    "@lucide/angular": "^1.89.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@lucide/angular": "^1.96.0",
     "jsbarcode": "^3.11.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -41,8 +41,8 @@
     "@angular/compiler-cli": "^22.3.2",
     "@tailwindcss/postcss": "^4.1.18",
     "autoprefixer": "^10.4.23",
-    "jsdom": "^31.0.1",
-    "postcss": "^8.5.6",
+    "jsdom": "^31.3.0",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.1.18",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
